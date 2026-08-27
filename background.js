@@ -1,6 +1,15 @@
-// Chrome Sync API 사용 (Firebase 대신)
-let currentUser = null;
-let autoSaveInterval = null;
+// GitHub Gist 기반 세션 저장 백그라운드 워커
+const AUTO_SAVE_ALARM = 'tabvault-auto-save';
+const LEGACY_DEFAULT_KEY = 'tab-saver-default-key';
+
+// Gist는 read-modify-write라 동시 실행되면 서로를 덮어쓴다. 모든 원격 쓰기를 이 체인에 직렬화한다.
+let gistWriteQueue = Promise.resolve();
+function queueGistWrite(task) {
+  const run = gistWriteQueue.then(task, task);
+  // 큐 자체는 실패로 끊기면 안 되므로 결과를 흡수한 체인을 유지한다.
+  gistWriteQueue = run.then(() => undefined, () => undefined);
+  return run;
+}
 
 // 암호화/복호화 유틸리티 함수들
 async function generateEncryptionKey(baseKey) {
@@ -42,7 +51,7 @@ async function encryptData(data, key) {
     combined.set(iv);
     combined.set(encryptedArray, iv.length);
     
-    return btoa(String.fromCharCode(...combined));
+    return bytesToBase64(combined);
   } catch (error) {
     console.error('암호화 오류:', error);
     throw error;
@@ -50,79 +59,93 @@ async function encryptData(data, key) {
 }
 
 async function decryptData(encryptedData, key) {
-  try {
-    console.log('복호화 시작, 데이터 길이:', encryptedData.length);
-    
-    // Base64 디코딩
-    const combined = new Uint8Array(
-      atob(encryptedData).split('').map(char => char.charCodeAt(0))
-    );
-    
-    console.log('Base64 디코딩 완료, 바이트 길이:', combined.length);
-    
-    // IV 추출 (처음 12바이트)
-    const iv = combined.slice(0, 12);
-    const encryptedArray = combined.slice(12);
-    
-    console.log('IV 길이:', iv.length, '암호화된 데이터 길이:', encryptedArray.length);
-    
-    // AES-GCM으로 복호화
-    const cryptoKey = await crypto.subtle.importKey(
-      'raw',
-      new Uint8Array(key),
-      { name: 'AES-GCM' },
-      false,
-      ['decrypt']
-    );
-    
-    console.log('암호화 키 생성 완료');
-    
-    const decryptedBuffer = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: iv },
-      cryptoKey,
-      encryptedArray
-    );
-    
-    console.log('복호화 완료, 버퍼 크기:', decryptedBuffer.byteLength);
-    
-    const decoder = new TextDecoder();
-    const jsonString = decoder.decode(decryptedBuffer);
-    
-    console.log('JSON 문자열 길이:', jsonString.length);
-    console.log('JSON 시작 부분:', jsonString.substring(0, 100));
-    
-    const result = JSON.parse(jsonString);
-    console.log('JSON 파싱 완료, 결과 타입:', typeof result, '길이:', Array.isArray(result) ? result.length : 'N/A');
-    
-    return result;
-  } catch (error) {
-    console.error('복호화 오류:', error);
-    console.error('오류 상세:', error.message);
-    throw error;
+  // Base64 디코딩
+  const binary = atob(encryptedData);
+  const combined = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    combined[i] = binary.charCodeAt(i);
   }
+
+  // IV 추출 (처음 12바이트)
+  const iv = combined.slice(0, 12);
+  const encryptedArray = combined.slice(12);
+
+  // AES-GCM으로 복호화
+  const cryptoKey = await crypto.subtle.importKey(
+    'raw',
+    new Uint8Array(key),
+    { name: 'AES-GCM' },
+    false,
+    ['decrypt']
+  );
+
+  const decryptedBuffer = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: iv },
+    cryptoKey,
+    encryptedArray
+  );
+
+  const jsonString = new TextDecoder().decode(decryptedBuffer);
+  return JSON.parse(jsonString);
 }
 
-// 암호화 키 가져오기
-async function getEncryptionKey() {
-  try {
-    // 사용자 설정 키 먼저 확인
-    const result = await chrome.storage.local.get('encryptionKey');
-    if (result.encryptionKey) {
-      return await generateEncryptionKey(result.encryptionKey);
-    }
-    
-    // GitHub 토큰을 기본 키로 사용
-    const tokenResult = await chrome.storage.local.get('githubToken');
-    if (tokenResult.githubToken) {
-      return await generateEncryptionKey(tokenResult.githubToken);
-    }
-    
-    // 기본 키 사용
-    return await generateEncryptionKey('tab-saver-default-key');
-  } catch (error) {
-    console.error('암호화 키 가져오기 오류:', error);
-    return await generateEncryptionKey('tab-saver-default-key');
+// 대용량에서 String.fromCharCode(...bytes)는 인자 수 한도를 넘겨 RangeError가 난다.
+function bytesToBase64(bytes) {
+  const CHUNK = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
   }
+  return btoa(binary);
+}
+
+// 저장소 전용 랜덤 키. 토큰을 로테이션해도 기존 데이터를 계속 읽을 수 있게 한다.
+async function getOrCreateVaultKey() {
+  const result = await chrome.storage.local.get('vaultKey');
+  if (result.vaultKey) return result.vaultKey;
+
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  const vaultKey = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+  await chrome.storage.local.set({ vaultKey });
+  return vaultKey;
+}
+
+// 암호화 키 가져오기 (쓰기 전용)
+async function getEncryptionKey() {
+  // 사용자가 직접 지정한 키가 있으면 그 의도를 존중한다.
+  const result = await chrome.storage.local.get('encryptionKey');
+  if (result.encryptionKey) {
+    return await generateEncryptionKey(result.encryptionKey);
+  }
+  return await generateEncryptionKey(await getOrCreateVaultKey());
+}
+
+// 복호화 후보 키들 (읽기 전용). 과거 스킴으로 암호화된 Gist도 계속 열리게 한다.
+async function getDecryptionKeyCandidates() {
+  const store = await chrome.storage.local.get(['encryptionKey', 'vaultKey', 'githubToken']);
+  const bases = [];
+
+  if (store.encryptionKey) bases.push(store.encryptionKey);
+  if (store.vaultKey) bases.push(store.vaultKey);
+  if (store.githubToken) bases.push(store.githubToken);
+  bases.push(LEGACY_DEFAULT_KEY);
+
+  return await Promise.all(bases.map(base => generateEncryptionKey(base)));
+}
+
+// 후보 키를 순차 시도. 전부 실패하면 던져서 호출부가 '읽기 실패'를 구분할 수 있게 한다.
+async function decryptWithCandidates(content) {
+  const keys = await getDecryptionKeyCandidates();
+
+  for (const key of keys) {
+    try {
+      return await decryptData(content, key);
+    } catch (error) {
+      // 이 키로는 안 열린다. 다음 후보로.
+    }
+  }
+
+  throw new Error('복호화 실패: 일치하는 키가 없습니다');
 }
 
 // 탭 정보 수집 함수
@@ -135,12 +158,13 @@ async function collectTabs() {
     console.log('전체 탭 수:', allTabs.length);
     console.log('전체 창 수:', allWindows.length);
     
-    // 최소한의 정보만 수집
+    // 최소한의 정보만 수집 (index는 복원 시 탭 순서를 살리는 데 쓴다)
     const tabData = allTabs.map(tab => ({
       title: tab.title,
       url: tab.url,
       windowId: tab.windowId,
-      pinned: tab.pinned
+      pinned: tab.pinned,
+      index: tab.index
     }));
 
     // 창별로 탭 그룹화 (간단하게)
@@ -200,23 +224,21 @@ async function saveTabsToGitHubGist(tabData) {
     }
     
     // 새 세션 생성
+    const trimTab = tab => ({
+      title: tab.title ? tab.title.substring(0, 80) : '',
+      url: tab.url ? tab.url.substring(0, 150) : '',
+      windowId: tab.windowId,
+      pinned: tab.pinned || false,
+      index: tab.index
+    });
+
     const newSession = {
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
       timestamp: tabData.timestamp,
-      tabs: tabData.tabs.map(tab => ({
-        title: tab.title ? tab.title.substring(0, 80) : '',
-        url: tab.url ? tab.url.substring(0, 150) : '',
-        windowId: tab.windowId,
-        pinned: tab.pinned || false
-      })),
+      tabs: tabData.tabs.map(trimTab),
       windows: tabData.windows.map(window => ({
         windowId: window.windowId,
-        tabs: window.tabs.map(tab => ({
-          title: tab.title ? tab.title.substring(0, 80) : '',
-          url: tab.url ? tab.url.substring(0, 150) : '',
-          windowId: tab.windowId,
-          pinned: tab.pinned || false
-        }))
+        tabs: window.tabs.map(trimTab)
       })),
       windowCount: tabData.windowCount,
       tabCount: tabData.tabCount,
@@ -242,53 +264,58 @@ async function saveTabsToGitHubGist(tabData) {
 }
 
 // GitHub Gist에 데이터 저장
-async function saveToGitHubGist(session, accountEmail) {
-  try {
-    // GitHub Personal Access Token 가져오기
-    const token = await getGitHubToken();
-    
-    if (!token) {
-      console.log('GitHub Token이 설정되지 않음');
+function saveToGitHubGist(session, accountEmail) {
+  // 읽기-수정-쓰기 전체를 큐에 올려 동시 저장이 서로를 덮어쓰지 않게 한다.
+  return queueGistWrite(async () => {
+    try {
+      // GitHub Personal Access Token 가져오기
+      const token = await getGitHubToken();
+
+      if (!token) {
+        console.log('GitHub Token이 설정되지 않음');
+        return false;
+      }
+
+      // 기존 Gist ID 가져오기
+      const gistId = await getGistId(accountEmail);
+
+      // 기존 세션 목록 가져오기
+      let sessions = [];
+      if (gistId) {
+        sessions = await loadSessionsFromGist(gistId, token);
+
+        // 기존 내용을 못 읽었다면 절대 덮어쓰지 않는다.
+        // 여기서 그냥 진행하면 '읽기 실패'가 '전체 삭제'가 된다.
+        if (sessions === null) {
+          console.error('기존 Gist를 읽지 못해 저장을 중단합니다 (데이터 보호)');
+          return false;
+        }
+      }
+
+      // 계정별로 필터링
+      const accountSessions = sessions.filter(s => s.accountEmail === accountEmail);
+
+      // 새 세션 추가
+      accountSessions.unshift(session);
+
+      // 최대 세션 수 유지
+      const { maxSessions } = await getSettings();
+      if (accountSessions.length > maxSessions) {
+        accountSessions.splice(maxSessions);
+      }
+
+      // 모든 세션 업데이트
+      const allSessions = sessions.filter(s => s.accountEmail !== accountEmail).concat(accountSessions);
+
+      // Gist 업데이트 또는 생성
+      const success = await updateOrCreateGist(allSessions, accountEmail, token, gistId);
+      console.log(success ? 'GitHub Gist 저장 완료' : 'GitHub Gist 저장 실패');
+      return success;
+    } catch (error) {
+      console.error('GitHub Gist 저장 오류:', error);
       return false;
     }
-    
-    // 기존 Gist ID 가져오기
-    const gistId = await getGistId(accountEmail);
-    
-    // 기존 세션 목록 가져오기
-    let sessions = [];
-    if (gistId) {
-      sessions = await loadSessionsFromGist(gistId, token);
-    }
-    
-    // 계정별로 필터링
-    const accountSessions = sessions.filter(s => s.accountEmail === accountEmail);
-    
-    // 새 세션 추가
-    accountSessions.unshift(session);
-    
-    // 최대 20개 세션 유지
-    if (accountSessions.length > 20) {
-      accountSessions.splice(20);
-    }
-    
-    // 모든 세션 업데이트
-    const allSessions = sessions.filter(s => s.accountEmail !== accountEmail).concat(accountSessions);
-    
-    // Gist 업데이트 또는 생성
-    const success = await updateOrCreateGist(allSessions, accountEmail, token, gistId);
-    
-    if (success) {
-      console.log('GitHub Gist 저장 완료');
-      return true;
-    } else {
-      console.log('GitHub Gist 저장 실패');
-      return false;
-    }
-  } catch (error) {
-    console.error('GitHub Gist 저장 오류:', error);
-    return false;
-  }
+  });
 }
 
 // GitHub Personal Access Token 가져오기
@@ -315,71 +342,63 @@ async function getGistId(accountEmail) {
 }
 
 // Gist에서 세션 불러오기
+// 반환값: 세션 배열 = 성공(빈 배열은 '진짜로 비어있음'), null = 읽기 실패
+// 호출부는 반드시 둘을 구분해야 한다. 섞으면 읽기 실패가 전체 삭제로 변한다.
 async function loadSessionsFromGist(gistId, token) {
   try {
     console.log('Gist에서 세션 불러오기 시작:', gistId);
-    
+
     const response = await fetch(`https://api.github.com/gists/${gistId}`, {
       headers: {
         'Authorization': `token ${token}`,
         'Accept': 'application/vnd.github.v3+json'
       }
     });
-    
+
     if (!response.ok) {
-      throw new Error(`Gist 불러오기 실패: ${response.status} ${response.statusText}`);
+      console.error(`Gist 불러오기 실패: ${response.status} ${response.statusText}`);
+      return null;
     }
-    
+
     const gist = await response.json();
     const content = gist.files['tab-sessions.json']?.content;
-    
-    console.log('Gist 내용 길이:', content ? content.length : 0);
-    console.log('Gist 내용 시작 부분:', content ? content.substring(0, 50) : '없음');
-    
-    if (content) {
+
+    if (!content) {
+      console.log('Gist 내용이 없음 (빈 상태)');
+      return [];
+    }
+
+    const isJson = content.trim().startsWith('{') || content.trim().startsWith('[');
+    let parsed;
+
+    if (isJson) {
+      // 암호화 이전 포맷(평문 JSON) 하위 호환
       try {
-        // 암호화된 데이터인지 확인 (Base64 패턴 체크)
-        const isBase64 = /^[A-Za-z0-9+/]*={0,2}$/.test(content);
-        const isJson = content.trim().startsWith('{') || content.trim().startsWith('[');
-        
-        if (isBase64 && !isJson) {
-          console.log('암호화된 데이터로 판단, 복호화 시도...');
-          
-          // 암호화 키 가져오기
-          const encryptionKey = await getEncryptionKey();
-          console.log('암호화 키 생성됨:', encryptionKey ? '성공' : '실패');
-          
-          // 복호화 시도
-          const decryptedData = await decryptData(content, encryptionKey);
-          console.log('복호화 성공, 세션 수:', decryptedData ? decryptedData.length : 0);
-          
-          return decryptedData;
-        } else {
-          console.log('일반 JSON 데이터로 판단, 파싱 시도...');
-          const parsedData = JSON.parse(content);
-          console.log('JSON 파싱 성공, 세션 수:', parsedData ? parsedData.length : 0);
-          return parsedData;
-        }
-      } catch (decryptError) {
-        console.error('복호화/파싱 실패:', decryptError);
-        console.log('일반 JSON으로 재시도...');
-        
-        try {
-          const parsedData = JSON.parse(content);
-          console.log('일반 JSON 파싱 성공, 세션 수:', parsedData ? parsedData.length : 0);
-          return parsedData;
-        } catch (parseError) {
-          console.error('JSON 파싱도 실패:', parseError);
-          return [];
-        }
+        parsed = JSON.parse(content);
+      } catch (error) {
+        console.error('JSON 파싱 실패:', error.message);
+        return null;
+      }
+    } else {
+      // 암호화된 데이터: 후보 키를 순차로 시도
+      try {
+        parsed = await decryptWithCandidates(content);
+      } catch (error) {
+        console.error('복호화 실패:', error.message);
+        return null;
       }
     }
-    
-    console.log('Gist 내용이 없음');
-    return [];
+
+    if (!Array.isArray(parsed)) {
+      console.error('Gist 데이터 형식이 예상과 다름 (배열 아님)');
+      return null;
+    }
+
+    console.log('Gist에서 세션 불러옴:', parsed.length, '개');
+    return parsed;
   } catch (error) {
-    console.error('Gist에서 세션 불러오기 오류:', error);
-    return [];
+    console.error('Gist에서 세션 불러오기 오류:', error.message);
+    return null;
   }
 }
 
@@ -506,7 +525,20 @@ async function loadSessionsFromGitHubGist() {
     
     // Gist에서 세션 불러오기
     const allSessions = await loadSessionsFromGist(gistId, token);
-    
+
+    if (allSessions === null) {
+      console.error('Gist 읽기 실패 - 로컬 세션만 표시합니다');
+      return {
+        sessions: [],
+        loadError: true,
+        userInfo: {
+          displayName: `GitHub Gist 사용자 (${accountEmail})`,
+          email: accountEmail,
+          photoURL: null
+        }
+      };
+    }
+
     // 현재 계정의 세션만 필터링
     const accountSessions = allSessions.filter(s => s.accountEmail === accountEmail);
     
@@ -533,239 +565,6 @@ async function loadSessionsFromGitHubGist() {
   }
 }
 
-// Google Sheets API를 사용한 세션 저장
-async function saveTabsToGoogleSheets(tabData) {
-  if (!tabData) return;
-
-  try {
-    // 현재 구글 계정 정보 가져오기
-    const accountInfo = await getGoogleAccountInfo();
-    
-    if (!accountInfo.isLoggedIn) {
-      console.log('구글 계정 로그인 안됨 - 로컬 저장소로 대체');
-      return await saveTabsToLocal(tabData);
-    }
-    
-    // 새 세션 생성
-    const newSession = {
-      id: Date.now().toString(),
-      timestamp: tabData.timestamp,
-      tabs: tabData.tabs.map(tab => ({
-        title: tab.title ? tab.title.substring(0, 80) : '',
-        url: tab.url ? tab.url.substring(0, 150) : '',
-        windowId: tab.windowId,
-        pinned: tab.pinned || false
-      })),
-      windows: tabData.windows.map(window => ({
-        windowId: window.windowId,
-        tabs: window.tabs.map(tab => ({
-          title: tab.title ? tab.title.substring(0, 80) : '',
-          url: tab.url ? tab.url.substring(0, 150) : '',
-          windowId: tab.windowId,
-          pinned: tab.pinned || false
-        }))
-      })),
-      windowCount: tabData.windowCount,
-      tabCount: tabData.tabCount,
-      createdAt: new Date().toISOString(),
-      accountEmail: accountInfo.email
-    };
-    
-    // Google Sheets에 저장
-    const success = await saveToGoogleSheets(newSession, accountInfo.email);
-    
-    if (success) {
-      console.log('Google Sheets에 탭 데이터 저장 완료:', tabData.tabCount, '개 탭 (계정:', accountInfo.email, ')');
-      return newSession;
-    } else {
-      console.log('Google Sheets 저장 실패 - 로컬 저장소로 대체');
-      return await saveTabsToLocal(tabData);
-    }
-  } catch (error) {
-    console.error('Google Sheets 저장 오류:', error);
-    console.log('로컬 저장소로 대체합니다...');
-    return await saveTabsToLocal(tabData);
-  }
-}
-
-// Google Sheets에 데이터 저장
-async function saveToGoogleSheets(session, accountEmail) {
-  try {
-    // Google Sheets API를 사용해서 데이터 저장
-    // 실제 구현에서는 Google Sheets API 키와 스프레드시트 ID가 필요
-    
-    // 임시로 로컬에 저장 (실제 구현 시 Google Sheets API로 교체)
-    const result = await chrome.storage.local.get('googleSheetsSessions');
-    const sessions = result.googleSheetsSessions || [];
-    
-    // 계정별로 필터링
-    const accountSessions = sessions.filter(s => s.accountEmail === accountEmail);
-    
-    // 새 세션 추가
-    accountSessions.unshift(session);
-    
-    // 최대 20개 세션 유지
-    if (accountSessions.length > 20) {
-      accountSessions.splice(20);
-    }
-    
-    // 모든 세션 업데이트
-    const allSessions = sessions.filter(s => s.accountEmail !== accountEmail).concat(accountSessions);
-    
-    await chrome.storage.local.set({ 
-      googleSheetsSessions: allSessions,
-      lastSaved: new Date().toISOString()
-    });
-    
-    console.log('Google Sheets 시뮬레이션 저장 완료');
-    return true;
-  } catch (error) {
-    console.error('Google Sheets 저장 오류:', error);
-    return false;
-  }
-}
-
-// Google Sheets에서 세션 불러오기
-async function loadSessionsFromGoogleSheets() {
-  try {
-    // 현재 구글 계정 정보 가져오기
-    const accountInfo = await getGoogleAccountInfo();
-    
-    if (!accountInfo.isLoggedIn) {
-      console.log('구글 계정 로그인 안됨 - 로컬 저장소에서 불러옴');
-      return await loadSessionsFromLocal();
-    }
-    
-    // Google Sheets에서 데이터 불러오기
-    const result = await chrome.storage.local.get('googleSheetsSessions');
-    const allSessions = result.googleSheetsSessions || [];
-    
-    // 현재 계정의 세션만 필터링
-    const accountSessions = allSessions.filter(s => s.accountEmail === accountInfo.email);
-    
-    console.log('Google Sheets에서 세션 불러옴:', accountSessions.length, '개 (계정:', accountInfo.email, ')');
-    
-    return {
-      sessions: accountSessions,
-      userInfo: {
-        displayName: `Google Sheets 사용자 (${accountInfo.email})`,
-        email: accountInfo.email,
-        photoURL: null
-      }
-    };
-  } catch (error) {
-    console.error('Google Sheets 불러오기 오류:', error);
-    return await loadSessionsFromLocal();
-  }
-}
-
-// 구글 계정 정보 가져오기 (Chrome Identity API 사용)
-async function getGoogleAccountInfo() {
-  try {
-    // Chrome Identity API를 사용해서 현재 로그인된 구글 계정 정보 가져오기
-    const accounts = await chrome.identity.getAccounts();
-    
-    if (accounts && accounts.length > 0) {
-      // 첫 번째 계정 사용
-      const account = accounts[0];
-      console.log('구글 계정 정보:', account);
-      return {
-        email: account.email,
-        id: account.id,
-        isLoggedIn: true
-      };
-    } else {
-      console.log('구글 계정 로그인 안됨');
-      return {
-        email: null,
-        id: null,
-        isLoggedIn: false
-      };
-    }
-  } catch (error) {
-    console.log('구글 계정 정보 가져오기 실패:', error);
-    return {
-      email: null,
-      id: null,
-      isLoggedIn: false
-    };
-  }
-}
-
-// Chrome Sync의 실제 로그인 상태 확인 (개선된 버전)
-async function checkChromeSyncLoginStatus() {
-  try {
-    // Chrome Sync 설정에서 실제 로그인 상태 확인
-    // 로그아웃 상태에서는 sync가 제대로 작동하지 않음
-    const testKey = `sync_test_${Date.now()}`;
-    const testData = { timestamp: Date.now(), test: true };
-    
-    // 테스트 데이터 저장 시도
-    await chrome.storage.sync.set({ [testKey]: testData });
-    
-    // 저장된 데이터 확인
-    const result = await chrome.storage.sync.get(testKey);
-    
-    // 테스트 데이터 정리
-    await chrome.storage.sync.remove(testKey);
-    
-    if (result[testKey] && result[testKey].test === true) {
-      console.log('Chrome Sync 로그인 상태 확인됨');
-      return true;
-    } else {
-      console.log('Chrome Sync 로그아웃 상태 확인됨');
-      return false;
-    }
-  } catch (error) {
-    console.log('Chrome Sync 로그인 상태 확인 실패:', error);
-    return false;
-  }
-}
-
-// 현재 로그인된 구글 계정 확인 (Chrome Sync 활용)
-async function getCurrentAccountId() {
-  try {
-    // 먼저 로그인 상태 확인
-    const isLoggedIn = await checkChromeSyncLoginStatus();
-    if (!isLoggedIn) {
-      console.log('Chrome Sync 로그아웃 상태 - 로컬 모드 사용');
-      return 'local';
-    }
-    
-    // Chrome Sync의 실제 동작을 활용한 계정별 분리
-    // 각 구글 계정마다 Chrome Sync는 다른 syncId를 가짐
-    // 이를 활용해서 계정별 고유 ID 생성
-    const testKey = `account_test_${Date.now()}`;
-    const testData = { 
-      timestamp: Date.now(), 
-      random: Math.random(),
-      account: 'test'
-    };
-    
-    // 현재 계정에 테스트 데이터 저장
-    await chrome.storage.sync.set({ [testKey]: testData });
-    
-    // 저장된 데이터를 다시 가져와서 현재 계정 확인
-    const result = await chrome.storage.sync.get(testKey);
-    
-    if (result[testKey]) {
-      // 현재 계정의 고유 ID 생성 (timestamp + random 조합)
-      const accountId = `account_${result[testKey].timestamp}_${Math.floor(result[testKey].random * 10000)}`;
-      
-      // 테스트 데이터 정리
-      await chrome.storage.sync.remove(testKey);
-      
-      console.log('현재 계정 ID 생성됨:', accountId);
-      return accountId;
-    }
-    
-    return 'default';
-  } catch (error) {
-    console.log('계정 확인 불가:', error);
-    return 'local'; // 오류 시 로컬 모드로
-  }
-}
-
 // Chrome Sync에 탭 데이터 저장 (GitHub Gist 방식으로 변경)
 async function saveTabsToSync(tabData) {
   // GitHub Gist 방식으로 저장
@@ -783,7 +582,7 @@ async function saveTabsToLocal(tabData) {
     
     // 새 세션 추가
     const newSession = {
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
       timestamp: tabData.timestamp,
       tabs: tabData.tabs,
       windows: tabData.windows,
@@ -793,9 +592,9 @@ async function saveTabsToLocal(tabData) {
       isLocal: true, // 로컬 저장소 표시
       accountId: 'local' // 로컬 계정 ID
     };
-    
-    // 최대 20개 세션 유지 (로컬은 용량이 더 큼)
-    const maxSessions = 20;
+
+    // 설정에서 지정한 최대 세션 수 유지
+    const { maxSessions } = await getSettings();
     sessions.unshift(newSession);
     if (sessions.length > maxSessions) {
       sessions.splice(maxSessions);
@@ -840,58 +639,45 @@ async function getSettings() {
   }
 }
 
-// 5분마다 탭 저장 실행
+// 자동 저장 예약
+// MV3 서비스 워커는 유휴 시 종료되어 setInterval과 전역 변수가 사라진다.
+// 워커가 재시작도 살아남는 chrome.alarms로 관리한다.
 async function startAutoSave() {
   const settings = await getSettings();
+  await chrome.alarms.clear(AUTO_SAVE_ALARM);
+
   if (!settings.enableAutoSave) {
     console.log('자동 저장이 비활성화되어 있습니다');
     return;
   }
-  
-  // 기존 인터벌 정리
-  if (autoSaveInterval) {
-    clearInterval(autoSaveInterval);
-    console.log('기존 자동 저장 인터벌 정리됨');
-  }
-  
-  console.log(`자동 저장 시작: ${settings.autoSaveInterval}분 간격`);
-  
-  // 즉시 한 번 실행
-  console.log('자동 저장 초기 실행...');
+
+  // chrome.alarms의 최소 주기는 1분이다.
+  const periodInMinutes = Math.max(1, Number(settings.autoSaveInterval) || 5);
+  chrome.alarms.create(AUTO_SAVE_ALARM, { periodInMinutes });
+  console.log(`자동 저장 예약됨: ${periodInMinutes}분 간격`);
+}
+
+async function runAutoSave() {
+  console.log('자동 저장 실행 중...');
   try {
     const tabData = await collectTabs();
-    if (tabData) {
-      const savedSession = await saveTabsToSync(tabData);
-      if (savedSession) {
-        console.log('자동 저장 초기 실행 완료:', savedSession.tabCount, '개 탭 저장됨');
-      } else {
-        console.log('자동 저장 초기 실행 실패');
-      }
+    if (!tabData) {
+      console.log('자동 저장: 탭 데이터 수집 실패');
+      return;
     }
+
+    const savedSession = await saveTabsToSync(tabData);
+    console.log(savedSession
+      ? `자동 저장 완료: ${savedSession.tabCount}개 탭 저장됨`
+      : '자동 저장 실패');
   } catch (error) {
-    console.error('자동 저장 초기 실행 오류:', error);
+    console.error('자동 저장 실행 오류:', error);
   }
-  
-  // 주기적 실행 설정
-  autoSaveInterval = setInterval(async () => {
-    console.log('자동 저장 실행 중...');
-    try {
-      const tabData = await collectTabs();
-      if (tabData) {
-        const savedSession = await saveTabsToSync(tabData);
-        if (savedSession) {
-          console.log('자동 저장 완료:', savedSession.tabCount, '개 탭 저장됨');
-        } else {
-          console.log('자동 저장 실패');
-        }
-      } else {
-        console.log('자동 저장: 탭 데이터 수집 실패');
-      }
-    } catch (error) {
-      console.error('자동 저장 실행 오류:', error);
-    }
-  }, settings.autoSaveInterval * 60 * 1000);
 }
+
+chrome.alarms.onAlarm.addListener(alarm => {
+  if (alarm.name === AUTO_SAVE_ALARM) runAutoSave();
+});
 
 // 수동 저장 (팝업에서 호출)
 async function manualSave() {
@@ -916,13 +702,11 @@ async function getSessions() {
       const githubGistResult = await loadSessionsFromGitHubGist();
       if (githubGistResult && githubGistResult.sessions) {
         sessions = githubGistResult.sessions;
-        primarySource = 'github';
-        console.log('✅ GitHub Gist에서 세션 가져옴:', sessions.length, '개');
-      } else {
-        console.log('❌ GitHub Gist 결과가 유효하지 않음:', githubGistResult);
+        primarySource = githubGistResult.loadError ? 'local (gist 읽기 실패)' : 'github';
+        console.log('GitHub Gist에서 세션 가져옴:', sessions.length, '개');
       }
     } catch (error) {
-      console.log('❌ GitHub Gist 접근 불가:', error.message);
+      console.log('GitHub Gist 접근 불가:', error.message);
     }
     
     // 로컬에서도 가져오기
@@ -966,55 +750,79 @@ async function getSessions() {
   }
 }
 
+// 확장이 실제로 열 수 있는 URL만 복원 대상이다.
+// chrome://, edge://, about: 등은 tabs.create가 거부한다.
+function isRestorableUrl(url) {
+  return typeof url === 'string' && /^https?:\/\//.test(url);
+}
+
 // 특정 세션의 탭들 복원
+// 반환값은 { success, restored, skipped } — 몇 개가 실제로 열렸는지 호출부가 알 수 있어야 한다.
 async function restoreSession(sessionId) {
   try {
     const sessions = await getSessions();
     const session = sessions.find(s => s.id === sessionId);
-    
-    if (!session) return false;
-    
+
+    if (!session) return { success: false, restored: 0, skipped: 0 };
+
     console.log('세션 복원 시작:', session.tabCount, '개 탭,', session.windowCount, '개 창');
-    
-    // 창별로 탭 복원
+
+    let restored = 0;
+    let skipped = 0;
+
+    // 원래 순서를 살려서 여는다. index가 없는 구버전 세션은 저장된 배열 순서를 그대로 쓴다.
+    const ordered = tabs => [...tabs].sort((a, b) => {
+      if (typeof a.index !== 'number' || typeof b.index !== 'number') return 0;
+      return a.index - b.index;
+    });
+
     if (session.windows && session.windows.length > 0) {
       for (const windowGroup of session.windows) {
-        // 새 창 생성
+        const windowTabs = ordered(windowGroup.tabs || []);
+        const restorable = windowTabs.filter(tab => isRestorableUrl(tab.url));
+        skipped += windowTabs.length - restorable.length;
+
+        if (restorable.length === 0) continue;
+
+        // 첫 탭으로 창을 열고 나머지를 붙인다.
         const newWindow = await chrome.windows.create({
-          url: windowGroup.tabs[0]?.url || 'chrome://newtab/',
+          url: restorable[0].url,
           focused: false
         });
-        
-        // 나머지 탭들을 새 창에 추가
-        for (let i = 1; i < windowGroup.tabs.length; i++) {
-          const tab = windowGroup.tabs[i];
-          if (tab.url && tab.url.startsWith('http')) {
-            await chrome.tabs.create({
-              windowId: newWindow.id,
-              url: tab.url,
-              pinned: tab.pinned,
-              index: tab.index
-            });
-          }
+        restored++;
+
+        if (restorable[0].pinned && newWindow.tabs?.[0]) {
+          await chrome.tabs.update(newWindow.tabs[0].id, { pinned: true });
+        }
+
+        for (let i = 1; i < restorable.length; i++) {
+          const tab = restorable[i];
+          await chrome.tabs.create({
+            windowId: newWindow.id,
+            url: tab.url,
+            pinned: tab.pinned,
+            index: i
+          });
+          restored++;
         }
       }
     } else {
       // 기존 방식 (하위 호환성)
-      for (const tab of session.tabs) {
-        if (tab.url && tab.url.startsWith('http')) {
-          await chrome.tabs.create({ 
-            url: tab.url,
-            pinned: tab.pinned
-          });
+      for (const tab of ordered(session.tabs || [])) {
+        if (!isRestorableUrl(tab.url)) {
+          skipped++;
+          continue;
         }
+        await chrome.tabs.create({ url: tab.url, pinned: tab.pinned });
+        restored++;
       }
     }
 
-    console.log('세션 복원 완료');
-    return true;
+    console.log(`세션 복원 완료: ${restored}개 복원, ${skipped}개 건너뜀`);
+    return { success: true, restored, skipped };
   } catch (error) {
     console.error('세션 복원 오류:', error);
-    return false;
+    return { success: false, restored: 0, skipped: 0 };
   }
 }
 
@@ -1041,16 +849,25 @@ async function deleteSession(sessionId) {
           const gistId = await getGistId(accountEmail);
           
           if (gistId) {
-            // Gist에서 세션 목록 가져오기
-            const allSessions = await loadSessionsFromGist(gistId, token);
-            const updatedSessions = allSessions.filter(s => s.id !== sessionId);
-            
-            // Gist 업데이트
-            const success = await updateOrCreateGist(updatedSessions, accountEmail, token, gistId);
-            if (success) {
-              deleted = true;
-              console.log('GitHub Gist에서 세션 삭제됨');
-            }
+            // 읽기-수정-쓰기를 저장과 같은 큐에서 직렬 처리
+            deleted = await queueGistWrite(async () => {
+              const allSessions = await loadSessionsFromGist(gistId, token);
+
+              // 목록을 못 읽었으면 쓰지 않는다. 그대로 쓰면 전체가 날아간다.
+              if (allSessions === null) {
+                console.error('Gist 읽기 실패 - 삭제를 중단합니다 (데이터 보호)');
+                return false;
+              }
+
+              const updatedSessions = allSessions.filter(s => s.id !== sessionId);
+
+              // 지울 게 없으면 불필요한 쓰기를 생략
+              if (updatedSessions.length === allSessions.length) return false;
+
+              const success = await updateOrCreateGist(updatedSessions, accountEmail, token, gistId);
+              if (success) console.log('GitHub Gist에서 세션 삭제됨');
+              return success;
+            });
           }
         }
       }
@@ -1156,15 +973,6 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       });
       return true;
       
-    case 'getCurrentUser':
-      // Chrome Sync는 구글 계정과 자동 연동
-      sendResponse({ 
-        uid: 'chrome-sync-user',
-        displayName: 'Chrome Sync 사용자',
-        email: 'sync@chrome.com'
-      });
-      break;
-      
     case 'settingsChanged':
       // 설정 변경 시 자동 저장 재시작
       console.log('설정 변경 감지 - 자동 저장 재시작');
@@ -1190,63 +998,3 @@ chrome.runtime.onStartup.addListener(() => {
   startAutoSave();
 });
 
-// Chrome Sync에서 세션 목록 불러오기
-async function loadSessionsFromSync() {
-  try {
-    // 먼저 Chrome Sync 접근 가능한지 테스트
-    await chrome.storage.sync.set({ test: Date.now() });
-    await chrome.storage.sync.remove('test');
-    
-    // 현재 로그인된 구글 계정 확인
-    const accountId = await getCurrentAccountId();
-    
-    // 계정별 세션 목록 키
-    const sessionListKey = `sessionList_${accountId}`;
-    const userInfoKey = `userInfo_${accountId}`;
-    
-    // 세션 목록과 사용자 정보 가져오기
-    const result = await chrome.storage.sync.get([sessionListKey, userInfoKey]);
-    const sessionList = result[sessionListKey] || [];
-    const userInfo = result[userInfoKey] || {
-      displayName: `Chrome 동기화 사용자 (${accountId.substring(0, 8)}...)`,
-      email: accountId,
-      photoURL: null
-    };
-    
-    console.log('Chrome Sync에서 세션 목록 불러옴:', sessionList.length, '개 세션 (계정:', accountId, ')');
-    return { sessions: sessionList, userInfo };
-  } catch (error) {
-    console.error('Chrome Sync 불러오기 오류:', error);
-    console.log('로컬 저장소에서 불러옵니다...');
-    return await loadSessionsFromLocal();
-  }
-}
-
-// 로컬 저장소에서 세션 불러오기
-async function loadSessionsFromLocal() {
-  try {
-    const result = await chrome.storage.local.get('sessions');
-    const sessions = result.sessions || [];
-    
-    console.log('로컬 저장소에서 세션 불러옴:', sessions.length, '개');
-    
-    return {
-      sessions: sessions,
-      userInfo: {
-        displayName: '로컬 사용자',
-        email: '로컬 모드',
-        photoURL: null
-      }
-    };
-  } catch (error) {
-    console.error('로컬 저장소 불러오기 오류:', error);
-    return {
-      sessions: [],
-      userInfo: {
-        displayName: '로컬 사용자',
-        email: '로컬 모드',
-        photoURL: null
-      }
-    };
-  }
-} 

@@ -1,12 +1,6 @@
 // DOM 요소들
-const googleLoginBtn = document.getElementById('googleLoginBtn');
-const skipLoginBtn = document.getElementById('skipLoginBtn');
 const logoutBtn = document.getElementById('logoutBtn');
-const syncSettingsBtn = document.getElementById('syncSettingsBtn');
 const saveNowBtn = document.getElementById('saveNowBtn');
-const notLoggedIn = document.getElementById('notLoggedIn');
-const loggedIn = document.getElementById('loggedIn');
-const mainFeatures = document.getElementById('mainFeatures');
 const loadingSpinner = document.getElementById('loadingSpinner');
 const notification = document.getElementById('notification');
 const notificationText = document.getElementById('notificationText');
@@ -33,20 +27,28 @@ const selectAllBtn = document.getElementById('selectAllBtn');
 const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
 const deleteAllBtn = document.getElementById('deleteAllBtn');
 
-// 사용자 정보 요소들
-const userPhoto = document.getElementById('userPhoto');
-const userName = document.getElementById('userName');
-const userEmail = document.getElementById('userEmail');
-const syncStatus = document.getElementById('syncStatus');
-
 // 상태 정보 요소들
 const currentTabCount = document.getElementById('currentTabCount');
 const currentWindowCount = document.getElementById('currentWindowCount');
 const lastSaved = document.getElementById('lastSaved');
 
-// 현재 사용자 정보
-let currentUser = null;
 let currentSession = null;
+
+// 탭 제목·URL은 웹페이지가 정하는 값이라 그대로 innerHTML에 넣으면 마크업이 주입된다.
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[ch]);
+}
+
+// 일반 함수에서 this는 전역 객체라 this.currentLocale은 항상 undefined였다.
+function formatDateTime(date) {
+    return date.toLocaleString(i18n.currentLocale === 'ko' ? 'ko-KR' : 'en-US');
+}
 
 // 여러 세션 선택 관련 상태
 let selectedSessions = new Set();
@@ -162,9 +164,6 @@ async function checkAutoSaveStatus() {
         const isEnabled = settings.enableAutoSave === true; // 명시적으로 true인 경우만 활성화
         const interval = settings.autoSaveInterval || 5;
         
-        // 자동 저장 강제 재시작
-        await chrome.runtime.sendMessage({ action: 'settingsChanged' });
-        
         if (isEnabled) {
             showNotification(i18n.getMessage('autoSaveEnabled', [interval.toString()]), 'success');
         } else {
@@ -265,200 +264,6 @@ async function updateSimpleStatus() {
     }
 }
 
-// 구글 계정 정보 가져오기 (Chrome Identity API 사용)
-async function getGitHubGistUserInfo() {
-    try {
-        // GitHub Token 가져오기
-        const token = await chrome.storage.local.get('githubToken');
-        
-        if (!token.githubToken) {
-            return {
-                displayName: i18n.getMessage('localUser'),
-                email: i18n.getMessage('localMode'),
-                photoURL: null
-            };
-        }
-        
-        // GitHub API로 사용자 정보 가져오기
-        const response = await fetch('https://api.github.com/user', {
-            headers: {
-                'Authorization': `token ${token.githubToken}`,
-                'Accept': 'application/vnd.github.v3+json'
-            }
-        });
-        
-        if (response.ok) {
-            const user = await response.json();
-            return {
-                displayName: user.name || user.login,
-                email: user.email || `${user.login}@github.com`,
-                photoURL: user.avatar_url
-            };
-        } else {
-            return {
-                displayName: i18n.getMessage('githubGistUser'),
-                email: i18n.getMessage('syncEnabled'),
-                photoURL: null
-            };
-        }
-    } catch (error) {
-        console.error('사용자 정보 가져오기 오류:', error);
-        return {
-            displayName: i18n.getMessage('githubGistUser'),
-            email: i18n.getMessage('syncEnabled'),
-            photoURL: null
-        };
-    }
-}
-
-// 구글 로그인 상태 확인 (OAuth 오류 방지)
-async function checkGoogleLoginStatus() {
-    try {
-        // 간단한 방법으로 구글 로그인 확인
-        // Chrome Identity API는 OAuth 설정이 필요하므로 우회
-        const syncEnabled = await checkSyncEnabled();
-        
-        if (syncEnabled) {
-            return {
-                isLoggedIn: true,
-                user: {
-                    id: 'google-user',
-                    name: '구글 사용자',
-                    email: 'google@user.com',
-                    picture: null
-                }
-            };
-        } else {
-            return { isLoggedIn: false };
-        }
-    } catch (error) {
-        console.error('구글 로그인 상태 확인 오류:', error);
-        return { isLoggedIn: false };
-    }
-}
-
-// 사용자 정보 가져오기 (OAuth 오류 방지)
-async function getUserInfo(token) {
-    try {
-        // OAuth 설정이 필요하므로 기본 정보만 반환
-        return {
-            id: 'google-user',
-            name: '구글 사용자',
-            email: 'google@user.com',
-            picture: null
-        };
-    } catch (error) {
-        console.error('사용자 정보 가져오기 오류:', error);
-        return null;
-    }
-}
-
-// Chrome Sync 활성화 상태 확인
-async function checkSyncEnabled() {
-    try {
-        // 실제로 데이터를 저장해보기
-        await chrome.storage.sync.set({ testSync: Date.now() });
-        await chrome.storage.sync.remove('testSync');
-        return true; // 접근 가능하면 동기화 활성화
-    } catch (error) {
-        console.error('Chrome Sync 접근 불가:', error);
-        return false; // 접근 불가능하면 동기화 비활성화
-    }
-}
-
-// 동기화 상태 업데이트
-async function updateSyncStatus() {
-    try {
-        const token = await chrome.storage.local.get('githubToken');
-        
-        if (token.githubToken) {
-            syncStatus.textContent = i18n.getMessage('githubGistSync');
-            syncStatus.className = 'sync-badge';
-        } else {
-            syncStatus.textContent = i18n.getMessage('localMode');
-            syncStatus.className = 'sync-badge warning';
-        }
-    } catch (error) {
-        syncStatus.textContent = i18n.getMessage('syncStatusUnavailable');
-        syncStatus.className = 'sync-badge error';
-    }
-}
-
-// 로그인 상태 표시
-function showLoggedInState() {
-    notLoggedIn.style.display = 'none';
-    loggedIn.style.display = 'flex';
-    mainFeatures.style.display = 'block';
-    
-    // 사용자 정보 표시
-    if (currentUser.photoURL) {
-        userPhoto.src = currentUser.photoURL;
-    } else {
-        userPhoto.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM2NjdlZWEiLz4KPHN2ZyB4PSIxMCIgeT0iMTAiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGQ9Ik0xMiAxMmMyLjIxIDAgNC0xLjc5IDQtNHMtMS43OS00LTQtNC00IDEuNzktNCA0IDEuNzkgNCA0IDR6bTAgMmMtMi42NyAwLTggMS4zNC04IDR2MmgxNnYtMmMwLTIuNjYtNS4zMy00LTgtNHoiLz4KPC9zdmc+Cjwvc3ZnPgo=';
-    }
-    
-    if (currentUser.isGitHubGistUser) {
-        userName.textContent = currentUser.displayName || i18n.getMessage('githubGistUser');
-        userEmail.textContent = currentUser.email || i18n.getMessage('syncEnabled');
-    } else if (currentUser.isLocalUser) {
-        userName.textContent = i18n.getMessage('localUser');
-        userEmail.textContent = i18n.getMessage('localMode');
-    } else {
-        userName.textContent = currentUser.displayName || '사용자';
-        userEmail.textContent = currentUser.email || '';
-    }
-}
-
-// 로그아웃 상태 표시
-function showLoggedOutState() {
-    notLoggedIn.style.display = 'block';
-    loggedIn.style.display = 'none';
-    mainFeatures.style.display = 'none';
-}
-
-// 구글 로그인 (간단한 방식)
-async function handleGoogleLogin() {
-    try {
-        showLoading(true);
-        
-        // 옵션 페이지 열기 (GitHub Gist 설정)
-        chrome.runtime.openOptionsPage();
-        
-        showNotification(i18n.getMessage('settingsPageOpened'), 'success');
-        
-        // 잠시 후 상태 다시 확인
-        setTimeout(async () => {
-            await initializePopup();
-        }, 2000);
-    } catch (error) {
-        console.error('옵션 페이지 열기 오류:', error);
-        showNotification(i18n.getMessage('settingsPageError'), 'error');
-    } finally {
-        showLoading(false);
-    }
-}
-
-// 로그인 건너뛰기
-async function handleSkipLogin() {
-    try {
-        // 로컬 모드로 사용
-        currentUser = {
-            uid: 'local-user',
-            displayName: i18n.getMessage('localUser'),
-            email: 'local@tab-saver.com',
-            photoURL: null
-        };
-        
-        showLoggedInState();
-        await loadCurrentTabInfo();
-        await loadSavedSessions();
-        
-        showNotification(i18n.getMessage('localModeMessage'), 'warning');
-    } catch (error) {
-        console.error('로컬 모드 전환 오류:', error);
-    }
-}
-
 // 로그아웃
 async function handleLogout() {
     try {
@@ -467,15 +272,6 @@ async function handleLogout() {
         // GitHub Token 삭제
         await chrome.storage.local.remove('githubToken');
         await chrome.storage.local.remove('gistIds');
-        
-        // 로컬 사용자 정보로 변경
-        currentUser = {
-            uid: 'local-user',
-            displayName: i18n.getMessage('localUser'),
-            email: i18n.getMessage('localMode'),
-            photoURL: null,
-            isLocalUser: true
-        };
         
         // 즉시 UI 업데이트
         await updateSimpleStatus();
@@ -500,12 +296,6 @@ async function handleLogout() {
     }
 }
 
-// 동기화 설정 열기
-function openSyncSettings() {
-    chrome.runtime.openOptionsPage();
-    showNotification(i18n.getMessage('settingsPageOpened'), 'success');
-}
-
 // 현재 탭 정보 로드
 async function loadCurrentTabInfo() {
     try {
@@ -519,7 +309,7 @@ async function loadCurrentTabInfo() {
         const lastSavedTime = await chrome.storage.local.get('lastSaved');
         if (lastSavedTime.lastSaved) {
             const date = new Date(lastSavedTime.lastSaved);
-            lastSaved.textContent = date.toLocaleString(this.currentLocale === 'ko' ? 'ko-KR' : 'en-US');
+            lastSaved.textContent = formatDateTime(date);
         } else {
             lastSaved.textContent = i18n.getMessage('none');
         }
@@ -547,7 +337,7 @@ async function loadSavedSessions() {
         displaySessions(sessions);
     } catch (error) {
         console.error('세션 목록 로드 오류:', error);
-        sessionsList.innerHTML = '<p class="error">세션 목록을 불러올 수 없습니다</p>';
+        sessionsList.innerHTML = `<p class="error">${escapeHtml(i18n.getMessage('sessionsLoadError'))}</p>`;
     } finally {
         showLoading(false);
     }
@@ -556,7 +346,12 @@ async function loadSavedSessions() {
 // 세션 목록 표시
 function displaySessions(sessions) {
     allSessions = sessions; // 전역 변수에 저장
-    
+
+    // 목록을 다시 그리면 체크박스도 새로 생긴다. 선택 상태를 같이 비우지 않으면
+    // 화면엔 체크가 없는데 '삭제 (N)'이 살아있는 상태 불일치가 생긴다.
+    selectedSessions.clear();
+    updateSelectionButtons();
+
     if (sessions.length === 0) {
         sessionsList.innerHTML = `
             <div class="empty-state">
@@ -571,26 +366,32 @@ function displaySessions(sessions) {
         const date = new Date(session.createdAt);
         const timeAgo = getTimeAgo(date);
         
+        const sessionId = escapeHtml(session.id);
+        const summary = i18n.getMessage('sessionSummary', [
+            String(session.tabCount ?? 0),
+            String(session.windowCount ?? 0)
+        ]);
+
         return `
-            <div class="session-item selectable" data-session-id="${session.id}">
+            <div class="session-item selectable" data-session-id="${sessionId}">
                 <div class="session-header">
-                    <input type="checkbox" class="session-checkbox" data-session-id="${session.id}">
-                    <span class="session-title">${session.tabCount}개 탭 (${session.windowCount}개 창)</span>
+                    <input type="checkbox" class="session-checkbox" data-session-id="${sessionId}">
+                    <span class="session-title">${escapeHtml(summary)}</span>
                 </div>
                 <div class="session-details">
-                    <span>${date.toLocaleString(this.currentLocale === 'ko' ? 'ko-KR' : 'en-US')}</span>
+                    <span>${escapeHtml(formatDateTime(date))}</span>
                 </div>
                 <div class="session-footer">
-                    <span class="session-time">${timeAgo}</span>
+                    <span class="session-time">${escapeHtml(timeAgo)}</span>
                     <div class="session-actions">
-                        <button class="btn btn-primary btn-small view-detail-btn" data-session-id="${session.id}">
-                            상세보기
+                        <button class="btn btn-primary btn-small view-detail-btn" data-session-id="${sessionId}">
+                            ${escapeHtml(i18n.getMessage('viewDetail'))}
                         </button>
-                        <button class="btn btn-success btn-small restore-btn" data-session-id="${session.id}">
-                            ${i18n.getMessage('restore')}
+                        <button class="btn btn-success btn-small restore-btn" data-session-id="${sessionId}">
+                            ${escapeHtml(i18n.getMessage('restore'))}
                         </button>
-                        <button class="btn btn-danger btn-small delete-btn" data-session-id="${session.id}">
-                            ${i18n.getMessage('delete')}
+                        <button class="btn btn-danger btn-small delete-btn" data-session-id="${sessionId}">
+                            ${escapeHtml(i18n.getMessage('delete'))}
                         </button>
                     </div>
                 </div>
@@ -654,22 +455,26 @@ async function restoreSession(sessionId) {
     try {
         showLoading(true);
         
-        const success = await new Promise((resolve) => {
+        const result = await new Promise((resolve) => {
             chrome.runtime.sendMessage({ 
                 action: 'restoreSession', 
                 sessionId: sessionId 
             }, (response) => {
                 if (chrome.runtime.lastError) {
                     console.error('메시지 오류:', chrome.runtime.lastError);
-                    resolve(false);
+                    resolve(null);
                 } else {
                     resolve(response);
                 }
             });
         });
-        
-        if (success) {
-            showNotification(i18n.getMessage('sessionRestored'), 'success');
+
+        if (result && result.success) {
+            // 열 수 없는 탭(chrome:// 등)이 있었으면 숨기지 않고 알린다.
+            const message = result.skipped > 0
+                ? i18n.getMessage('sessionRestoredWithSkipped', [String(result.restored), String(result.skipped)])
+                : i18n.getMessage('sessionRestored');
+            showNotification(message, 'success');
             window.close();
         } else {
             showNotification(i18n.getMessage('sessionRestoreError'), 'error');
@@ -684,7 +489,7 @@ async function restoreSession(sessionId) {
 
 // 세션 삭제
 async function deleteSession(sessionId) {
-    if (!confirm(i18n.getMessage('confirmDeleteAll'))) return;
+    if (!confirm(i18n.getMessage('confirmDeleteSession'))) return;
     
     try {
         showLoading(true);
@@ -723,13 +528,17 @@ function showLoading(show) {
 }
 
 // 알림 메시지 표시
+let notificationTimer = null;
 function showNotification(message, type = 'success') {
     notificationText.textContent = message;
     notification.className = `notification ${type}`;
     notification.style.display = 'block';
-    
-    setTimeout(() => {
+
+    // 이전 타이머를 안 지우면 앞 알림의 타이머가 뒤 알림을 일찍 닫는다.
+    if (notificationTimer) clearTimeout(notificationTimer);
+    notificationTimer = setTimeout(() => {
         notification.style.display = 'none';
+        notificationTimer = null;
     }, 3000);
 }
 
@@ -766,7 +575,7 @@ async function showSessionDetail(sessionId) {
             const detailTabCountEl = document.getElementById('detailTabCount');
             const detailWindowCountEl = document.getElementById('detailWindowCount');
             if (detailTitleEl) detailTitleEl.textContent = `${session.tabCount || 0}${i18n.getMessage('totalTabs')} (${session.windowCount || 0}${i18n.getMessage('totalWindows')})`;
-            if (detailTimeEl) detailTimeEl.textContent = date.toLocaleString(this.currentLocale === 'ko' ? 'ko-KR' : 'en-US');
+            if (detailTimeEl) detailTimeEl.textContent = formatDateTime(date);
             if (detailTabCountEl) detailTabCountEl.textContent = session.tabCount || 0;
             if (detailWindowCountEl) detailWindowCountEl.textContent = session.windowCount || 0;
             displayWindowTabs(session);
@@ -812,38 +621,40 @@ function displayWindowTabs(session) {
         }
         
         // 전체선택 행과 탭 목록을 함께 생성
-        let tabsHTML = `
+        const selectAllRow = `
             <div class="tab-select-all-row">
-                <label><input type="checkbox" id="tabSelectAll" checked> 전체 선택</label>
+                <label><input type="checkbox" id="tabSelectAll" checked> ${escapeHtml(i18n.getMessage('selectAll'))}</label>
             </div>
         `;
-        
+        let tabsHTML = selectAllRow;
+
         if (allTabs.length > 0) {
             allTabs.forEach((tab, index) => {
+                // title·url은 임의의 웹페이지가 정한 값이므로 반드시 이스케이프한다.
                 tabsHTML += `
                     <div class="tab-item" data-tab-index="${index}">
                         <input type="checkbox" class="tab-checkbox" checked>
                         <div class="tab-content">
-                            <div class="tab-title">${tab.title || '제목 없음'}</div>
-                            <div class="tab-url">${tab.url || 'URL 없음'}</div>
+                            <div class="tab-title">${escapeHtml(tab.title || i18n.getMessage('noTitle'))}</div>
+                            <div class="tab-url">${escapeHtml(tab.url || i18n.getMessage('noUrl'))}</div>
                         </div>
-                        ${tab.pinned ? '<span class="tab-pinned">[핀]</span>' : ''}
+                        ${tab.pinned ? `<span class="tab-pinned">${escapeHtml(i18n.getMessage('pinnedTab'))}</span>` : ''}
                     </div>
                 `;
             });
         } else {
-            tabsHTML += `<div class="empty-state"><p>저장된 탭 정보가 없습니다</p></div>`;
+            tabsHTML += `<div class="empty-state"><p>${escapeHtml(i18n.getMessage('noTabsInSession'))}</p></div>`;
         }
-        
+
         windowTabsList.innerHTML = tabsHTML;
         
     } catch (e) {
         console.error('탭 목록 HTML 생성 중 오류:', e);
         windowTabsList.innerHTML = `
             <div class="tab-select-all-row">
-                <label><input type="checkbox" id="tabSelectAll" checked> 전체 선택</label>
+                <label><input type="checkbox" id="tabSelectAll" checked> ${escapeHtml(i18n.getMessage('selectAll'))}</label>
             </div>
-            <div class="empty-state"><p>탭 목록을 표시하는 중 오류가 발생했습니다.</p></div>
+            <div class="empty-state"><p>${escapeHtml(i18n.getMessage('tabListRenderError'))}</p></div>
         `;
     }
     
@@ -886,7 +697,12 @@ function addTabSelectAllEventListeners() {
 }
 
 // 필터링 이벤트 리스너 추가
+// filterInput은 재생성되지 않는 정적 요소라 상세보기를 열 때마다 리스너가 쌓인다.
+let filterListenerAttached = false;
 function addFilterEventListeners() {
+    if (filterListenerAttached) return;
+    filterListenerAttached = true;
+
     // URL 필터링
     filterInput.addEventListener('input', (e) => {
         const filterText = e.target.value.toLowerCase();
@@ -941,18 +757,25 @@ async function restoreSelectedTabs() {
             return;
         }
         
-        // 선택된 탭들 복원
+        // 선택된 탭들 복원. 실제로 열린 개수만 세서 보고한다.
+        let restored = 0;
         for (const tab of selectedTabs) {
-            if (tab.url && tab.url.startsWith('http')) {
+            if (tab.url && /^https?:\/\//.test(tab.url)) {
                 await chrome.tabs.create({
                     url: tab.url,
                     pinned: tab.pinned
                 });
+                restored++;
             }
         }
-        
-        showNotification(i18n.getMessage('tabsRestored', [selectedTabs.length.toString()]), 'success');
-        window.close();
+
+        const skipped = selectedTabs.length - restored;
+        const message = skipped > 0
+            ? i18n.getMessage('sessionRestoredWithSkipped', [String(restored), String(skipped)])
+            : i18n.getMessage('tabsRestored', [String(restored)]);
+
+        showNotification(message, restored > 0 ? 'success' : 'warning');
+        if (restored > 0) window.close();
         
     } catch (error) {
         console.error('선택된 탭 복원 오류:', error);
@@ -1018,6 +841,7 @@ document.getElementById('saveNowBtn').addEventListener('click', async () => {
         if (result) {
             showNotification(i18n.getMessage('tabsSaved'), 'success');
             await loadSavedSessions();
+            await loadCurrentTabInfo(); // '마지막 저장' 표시를 바로 갱신
         } else {
             showNotification(i18n.getMessage('tabsSaveError'), 'error');
         }
@@ -1089,26 +913,25 @@ function toggleSelectAll() {
             checkbox.checked = false;
             checkbox.dispatchEvent(new Event('change'));
         });
-        selectAllBtn.textContent = '전체 선택';
+        selectAllBtn.textContent = i18n.getMessage('selectAll');
     } else {
         // 전체 선택
         sessionCheckboxes.forEach(checkbox => {
             checkbox.checked = true;
             checkbox.dispatchEvent(new Event('change'));
         });
-        selectAllBtn.textContent = '전체 해제';
+        selectAllBtn.textContent = i18n.getMessage('deselectAll');
     }
 }
 
 // 선택된 세션 삭제
 async function deleteSelectedSessions() {
     if (selectedSessions.size === 0) {
-        showNotification('삭제할 세션을 선택해주세요', 'warning');
+        showNotification(i18n.getMessage('noSessionsSelected'), 'warning');
         return;
     }
-    
-    const confirmMessage = `선택된 ${selectedSessions.size}개 세션을 삭제하시겠습니까?`;
-    if (!confirm(confirmMessage)) {
+
+    if (!confirm(i18n.getMessage('confirmDeleteSelected'))) {
         return;
     }
     
@@ -1122,16 +945,16 @@ async function deleteSelectedSessions() {
         });
         
         if (deletedCount > 0) {
-            showNotification(`${deletedCount}개 세션이 삭제되었습니다`, 'success');
+            showNotification(i18n.getMessage('sessionsDeletedCount', [String(deletedCount)]), 'success');
             selectedSessions.clear();
             // 세션 목록 새로고침
             await loadSavedSessions();
         } else {
-            showNotification('세션 삭제에 실패했습니다', 'error');
+            showNotification(i18n.getMessage('sessionDeleteError'), 'error');
         }
     } catch (error) {
         console.error('선택된 세션 삭제 오류:', error);
-        showNotification('세션 삭제 중 오류가 발생했습니다', 'error');
+        showNotification(i18n.getMessage('sessionDeleteError'), 'error');
     } finally {
         showLoading(false);
     }
@@ -1140,12 +963,12 @@ async function deleteSelectedSessions() {
 // 선택 버튼 상태 업데이트
 function updateSelectionButtons() {
     const selectedCount = selectedSessions.size;
-    
+
     if (selectedCount > 0) {
-        deleteSelectedBtn.textContent = `삭제 (${selectedCount})`;
+        deleteSelectedBtn.textContent = i18n.getMessage('deleteWithCount', [String(selectedCount)]);
         deleteSelectedBtn.disabled = false;
     } else {
-        deleteSelectedBtn.textContent = '선택 삭제';
+        deleteSelectedBtn.textContent = i18n.getMessage('deleteSelected');
         deleteSelectedBtn.disabled = true;
     }
 }
@@ -1153,12 +976,11 @@ function updateSelectionButtons() {
 // 전체 세션 삭제
 async function deleteAllSessions() {
     if (allSessions.length === 0) {
-        showNotification('삭제할 세션이 없습니다', 'warning');
+        showNotification(i18n.getMessage('noSessionsToDelete'), 'warning');
         return;
     }
-    
-    const confirmMessage = `모든 세션 (${allSessions.length}개)을 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.`;
-    if (!confirm(confirmMessage)) {
+
+    if (!confirm(i18n.getMessage('confirmDeleteAll'))) {
         return;
     }
     
@@ -1172,16 +994,16 @@ async function deleteAllSessions() {
         });
         
         if (deletedCount > 0) {
-            showNotification(`모든 세션 (${deletedCount}개)이 삭제되었습니다`, 'success');
+            showNotification(i18n.getMessage('allSessionsDeleted'), 'success');
             selectedSessions.clear();
             // 세션 목록 새로고침
             await loadSavedSessions();
         } else {
-            showNotification('세션 삭제에 실패했습니다', 'error');
+            showNotification(i18n.getMessage('sessionDeleteError'), 'error');
         }
     } catch (error) {
         console.error('전체 세션 삭제 오류:', error);
-        showNotification('세션 삭제 중 오류가 발생했습니다', 'error');
+        showNotification(i18n.getMessage('sessionDeleteError'), 'error');
     } finally {
         showLoading(false);
     }

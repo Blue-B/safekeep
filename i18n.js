@@ -48,10 +48,12 @@ class I18n {
 
         let text = message.message;
         
-        // Handle substitutions
+        // Handle substitutions.
+        // A function replacer keeps `$&`, `$1` etc. inside a substituted value
+        // from being re-interpreted as replacement patterns.
         if (substitutions && substitutions.length > 0) {
             substitutions.forEach((sub, index) => {
-                text = text.replace(`$${index + 1}`, sub);
+                text = text.replace(`$${index + 1}`, () => sub);
             });
         }
 

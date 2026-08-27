@@ -376,5 +376,138 @@
   },
   "noName": {
     "message": "이름 없음"
+  },
+  "allDataDeleted": {
+    "message": "모든 데이터가 삭제되었습니다"
+  },
+  "clearAllData": {
+    "message": "모든 데이터 삭제"
+  },
+  "confirmClearAllData": {
+    "message": "모든 데이터를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다."
+  },
+  "confirmDeleteSession": {
+    "message": "이 세션을 삭제하시겠습니까?"
+  },
+  "confirmImport": {
+    "message": "가져오기를 하면 현재 세션과 설정이 대체됩니다. 계속할까요?"
+  },
+  "confirmResetSettings": {
+    "message": "모든 설정을 기본값으로 되돌리시겠습니까?"
+  },
+  "createNewToken": {
+    "message": "새로운 Token을 생성하여 다시 설정해주세요"
+  },
+  "dataDeleteError": {
+    "message": "데이터 삭제에 실패했습니다"
+  },
+  "dataExportError": {
+    "message": "데이터 내보내기에 실패했습니다"
+  },
+  "dataExported": {
+    "message": "데이터를 내보냈습니다"
+  },
+  "dataImported": {
+    "message": "데이터를 가져왔습니다"
+  },
+  "dataManagement": {
+    "message": "데이터 관리"
+  },
+  "dataManagementDescription": {
+    "message": "세션과 설정을 백업하거나 파일에서 복원합니다."
+  },
+  "deleteWithCount": {
+    "message": "삭제 ($1)",
+    "description": "Uses positional substitutions"
+  },
+  "deselectAll": {
+    "message": "전체 해제"
+  },
+  "deviceKey": {
+    "message": "기기 생성 키"
+  },
+  "disconnect": {
+    "message": "연결 해제"
+  },
+  "encryptionLabel": {
+    "message": "암호화"
+  },
+  "exportData": {
+    "message": "데이터 내보내기"
+  },
+  "gistAutoSaveActive": {
+    "message": "이제 탭이 GitHub Gist에 암호화되어 자동으로 저장됩니다"
+  },
+  "githubDisconnectError": {
+    "message": "연결 해제 중 오류가 발생했습니다"
+  },
+  "githubGistConnected": {
+    "message": "GitHub Gist 연결됨"
+  },
+  "importData": {
+    "message": "데이터 가져오기"
+  },
+  "importOverwriteWarning": {
+    "message": "가져오기를 하면 현재 세션과 설정이 대체됩니다."
+  },
+  "invalidAutoSaveInterval": {
+    "message": "자동 저장 간격은 1-60분 사이로 설정해주세요."
+  },
+  "invalidFileFormat": {
+    "message": "잘못된 파일 형식입니다"
+  },
+  "maxSessions": {
+    "message": "최대 저장 세션 수:"
+  },
+  "noSessionsToDelete": {
+    "message": "삭제할 세션이 없습니다"
+  },
+  "noTabsInSession": {
+    "message": "저장된 탭 정보가 없습니다"
+  },
+  "noTitle": {
+    "message": "제목 없음"
+  },
+  "noUrl": {
+    "message": "URL 없음"
+  },
+  "pinnedTab": {
+    "message": "[핀]"
+  },
+  "resetSettings": {
+    "message": "설정 초기화"
+  },
+  "saving": {
+    "message": "저장 중..."
+  },
+  "sessionRestoredWithSkipped": {
+    "message": "$1개 탭 복원, $2개 건너뜀 (다시 열 수 없는 탭)",
+    "description": "Uses positional substitutions"
+  },
+  "sessionSummary": {
+    "message": "$1개 탭 ($2개 창)",
+    "description": "Uses positional substitutions"
+  },
+  "sessionsDeletedCount": {
+    "message": "$1개 세션이 삭제되었습니다",
+    "description": "Uses positional substitutions"
+  },
+  "sessionsLoadError": {
+    "message": "세션 목록을 불러올 수 없습니다"
+  },
+  "settingsReset": {
+    "message": "설정이 기본값으로 초기화되었습니다"
+  },
+  "settingsResetError": {
+    "message": "설정 초기화에 실패했습니다"
+  },
+  "tabListRenderError": {
+    "message": "탭 목록을 표시하는 중 오류가 발생했습니다."
+  },
+  "viewDetail": {
+    "message": "상세보기"
+  },
+  "warning": {
+    "message": "주의:"
   }
-} 
+}

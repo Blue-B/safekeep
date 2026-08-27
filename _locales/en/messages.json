@@ -376,5 +376,138 @@
   },
   "noName": {
     "message": "No name"
+  },
+  "allDataDeleted": {
+    "message": "All data has been deleted"
+  },
+  "clearAllData": {
+    "message": "Delete All Data"
+  },
+  "confirmClearAllData": {
+    "message": "Delete all data? This cannot be undone."
+  },
+  "confirmDeleteSession": {
+    "message": "Delete this session?"
+  },
+  "confirmImport": {
+    "message": "Importing replaces your current sessions and settings. Continue?"
+  },
+  "confirmResetSettings": {
+    "message": "Reset all settings to their defaults?"
+  },
+  "createNewToken": {
+    "message": "Create a new token and set it again"
+  },
+  "dataDeleteError": {
+    "message": "Failed to delete data"
+  },
+  "dataExportError": {
+    "message": "Failed to export data"
+  },
+  "dataExported": {
+    "message": "Data exported successfully"
+  },
+  "dataImported": {
+    "message": "Data imported successfully"
+  },
+  "dataManagement": {
+    "message": "Data Management"
+  },
+  "dataManagementDescription": {
+    "message": "Back up your sessions and settings, or restore them from a file."
+  },
+  "deleteWithCount": {
+    "message": "Delete ($1)",
+    "description": "Uses positional substitutions"
+  },
+  "deselectAll": {
+    "message": "Deselect All"
+  },
+  "deviceKey": {
+    "message": "Device key"
+  },
+  "disconnect": {
+    "message": "Disconnect"
+  },
+  "encryptionLabel": {
+    "message": "Encryption"
+  },
+  "exportData": {
+    "message": "Export Data"
+  },
+  "gistAutoSaveActive": {
+    "message": "Your tabs are now encrypted and saved to GitHub Gist automatically"
+  },
+  "githubDisconnectError": {
+    "message": "Error while disconnecting"
+  },
+  "githubGistConnected": {
+    "message": "GitHub Gist connected"
+  },
+  "importData": {
+    "message": "Import Data"
+  },
+  "importOverwriteWarning": {
+    "message": "Importing replaces your current sessions and settings."
+  },
+  "invalidAutoSaveInterval": {
+    "message": "Set the auto save interval between 1 and 60 minutes."
+  },
+  "invalidFileFormat": {
+    "message": "Invalid file format"
+  },
+  "maxSessions": {
+    "message": "Maximum Saved Sessions:"
+  },
+  "noSessionsToDelete": {
+    "message": "No sessions to delete"
+  },
+  "noTabsInSession": {
+    "message": "No tab information saved"
+  },
+  "noTitle": {
+    "message": "Untitled"
+  },
+  "noUrl": {
+    "message": "No URL"
+  },
+  "pinnedTab": {
+    "message": "[Pinned]"
+  },
+  "resetSettings": {
+    "message": "Reset Settings"
+  },
+  "saving": {
+    "message": "Saving..."
+  },
+  "sessionRestoredWithSkipped": {
+    "message": "$1 tabs restored, $2 skipped (cannot be reopened)",
+    "description": "Uses positional substitutions"
+  },
+  "sessionSummary": {
+    "message": "$1 tabs ($2 windows)",
+    "description": "Uses positional substitutions"
+  },
+  "sessionsDeletedCount": {
+    "message": "$1 sessions deleted",
+    "description": "Uses positional substitutions"
+  },
+  "sessionsLoadError": {
+    "message": "Could not load the session list"
+  },
+  "settingsReset": {
+    "message": "Settings restored to defaults"
+  },
+  "settingsResetError": {
+    "message": "Failed to reset settings"
+  },
+  "tabListRenderError": {
+    "message": "An error occurred while showing the tab list."
+  },
+  "viewDetail": {
+    "message": "Details"
+  },
+  "warning": {
+    "message": "Warning:"
   }
-} 
+}

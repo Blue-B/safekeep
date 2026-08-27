@@ -37,6 +37,15 @@
                         <span data-i18n="enableAutoSave">Enable Auto Save</span>
                     </label>
                 </div>
+                <div class="setting-item">
+                    <label for="maxSessions" data-i18n="maxSessions">Maximum Saved Sessions:</label>
+                    <select id="maxSessions">
+                        <option value="5">5</option>
+                        <option value="10">10</option>
+                        <option value="20" selected>20</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
             </section>
 
             <!-- GitHub Gist 설정 -->
@@ -110,9 +119,9 @@
                         <strong data-i18n="encryptionMethod">Encryption Method:</strong>
                         <ul style="margin: 12px 0; padding-left: 24px; color: #64748b; line-height: 1.6;">
                             <li>AES-GCM 256-bit encryption</li>
-                            <li>Default key: GitHub Personal Access Token</li>
+                            <li>Default key: a random key generated on this device and kept in local storage</li>
                             <li>Custom key setting available</li>
-                            <li>Enhanced security so others cannot see</li>
+                            <li>The key never leaves this browser, so the Gist content stays unreadable to others</li>
                         </ul>
                     </div>
                     
@@ -123,9 +132,9 @@
                 
                 <div class="form-group">
                     <label for="encryptionKey" data-i18n="customEncryptionKey">Custom Encryption Key (Optional):</label>
-                    <input type="password" id="encryptionKey" placeholder="Default: Uses GitHub Token">
+                    <input type="password" id="encryptionKey" placeholder="Default: device-generated random key">
                     <div class="input-help">
-                        Leave blank to use GitHub Token as encryption key. <strong>32 characters or more</strong> recommended.
+                        Leave blank to use the automatically generated device key. <strong>32 characters or more</strong> recommended.
                     </div>
                 </div>
                 
@@ -170,6 +179,27 @@
                 </button>
             </div>
         </footer>
+
+        <section class="settings-section">
+            <h2 data-i18n="dataManagement">Data Management</h2>
+
+            <div class="info-box">
+                <p data-i18n="dataManagementDescription">Back up your sessions and settings, or restore them from a file.</p>
+                <p style="margin-top: 12px; padding: 12px; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; color: #92400e;">
+                    <strong data-i18n="warning">Warning:</strong>
+                    <span data-i18n="importOverwriteWarning">Importing replaces your current sessions and settings.</span>
+                </p>
+            </div>
+
+            <div id="dataManagementStatus" class="status" style="display: none; margin-bottom: 16px;"></div>
+
+            <div class="button-group">
+                <button id="exportData" class="btn btn-primary" data-i18n="exportData">Export Data</button>
+                <button id="importData" class="btn btn-secondary" data-i18n="importData">Import Data</button>
+                <button id="resetSettings" class="btn btn-secondary" data-i18n="resetSettings">Reset Settings</button>
+                <button id="clearAllData" class="btn btn-danger" data-i18n="clearAllData">Delete All Data</button>
+            </div>
+        </section>
 
         <!-- 알림 메시지 -->
         <div id="notification" class="notification" style="display: none;">

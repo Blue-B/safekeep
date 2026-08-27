@@ -1,8 +1,6 @@
 // DOM 요소들 - 안전한 선언
-let autoSaveInterval, enableAutoSave, maxSessions, saveFavicon;
-let saveWindowInfo, closeCurrentTabs, restoreWindowLayout;
-let showSaveNotification, showRestoreNotification;
-let exportDataBtn, importDataBtn, clearAllDataBtn, loginBtn;
+let autoSaveInterval, enableAutoSave, maxSessions;
+let exportDataBtn, importDataBtn, clearAllDataBtn;
 let saveSettingsBtn, resetSettingsBtn, accountInfo;
 let notification, notificationText;
 let languageSelector;
@@ -12,16 +10,9 @@ function initializeDOMElements() {
     autoSaveInterval = document.getElementById('autoSaveInterval');
     enableAutoSave = document.getElementById('enableAutoSave');
     maxSessions = document.getElementById('maxSessions');
-    saveFavicon = document.getElementById('saveFavicon');
-    saveWindowInfo = document.getElementById('saveWindowInfo');
-    closeCurrentTabs = document.getElementById('closeCurrentTabs');
-    restoreWindowLayout = document.getElementById('restoreWindowLayout');
-    showSaveNotification = document.getElementById('showSaveNotification');
-    showRestoreNotification = document.getElementById('showRestoreNotification');
     exportDataBtn = document.getElementById('exportData');
     importDataBtn = document.getElementById('importData');
     clearAllDataBtn = document.getElementById('clearAllData');
-    loginBtn = document.getElementById('loginBtn');
     saveSettingsBtn = document.getElementById('saveSettings');
     resetSettingsBtn = document.getElementById('resetSettings');
     accountInfo = document.getElementById('accountInfo');
@@ -30,27 +21,31 @@ function initializeDOMElements() {
     languageSelector = document.getElementById('languageSelector');
 }
 
+// 외부에서 온 값을 innerHTML에 넣기 전 이스케이프한다.
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[ch]);
+}
+
 // 기본 설정값
 const defaultSettings = {
     autoSaveInterval: 5,
     enableAutoSave: false,
-    maxSessions: 10,
-    saveFavicon: true,
-    saveWindowInfo: true,
-    closeCurrentTabs: true,
-    restoreWindowLayout: false,
-    showSaveNotification: true,
-    showRestoreNotification: true
+    maxSessions: 20
 };
 
 // 페이지 로드 시 초기화
 document.addEventListener('DOMContentLoaded', async () => {
     initializeDOMElements(); // DOM 요소 초기화
-    await initializeLanguageSelector(); // 언어 선택기 초기화
     await loadSettings();
     await loadAccountInfo();
     setupEventListeners();
-    
+
     // GitHub Token 입력란에 포커스
     const tokenInput = document.getElementById('githubToken');
     if (tokenInput) {
@@ -58,10 +53,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
+// i18n은 비동기로 초기화된다. 메시지가 들어오기 전에 선택기를 만들면
+// 라벨이 raw 키로 나오고 저장된 언어가 선택되지 않는다 (popup.js와 같은 패턴).
+window.addEventListener('i18nReady', async () => {
+    await initializeLanguageSelector();
+    await loadAccountInfo();
+});
+
 // 언어 선택기 초기화
 async function initializeLanguageSelector() {
     try {
         if (languageSelector && typeof i18n !== 'undefined') {
+            // i18nReady가 다시 불려도 선택기가 중복되지 않게 비우고 그린다.
+            languageSelector.innerHTML = '';
             const selector = i18n.createLanguageSelector();
             languageSelector.appendChild(selector);
         }
@@ -74,7 +78,7 @@ async function initializeLanguageSelector() {
 async function loadSettings() {
     try {
         // GitHub Token 로드
-        const result = await chrome.storage.local.get(['githubToken', 'autoSaveInterval', 'enableAutoSave', 'encryptionKey']);
+        const result = await chrome.storage.local.get(['githubToken', 'autoSaveInterval', 'enableAutoSave', 'encryptionKey', 'maxSessions']);
         
         // 안전한 DOM 요소 찾기 함수
         function safeSetValue(id, value, type = 'value') {
@@ -107,13 +111,14 @@ async function loadSettings() {
             safeSetValue('enableAutoSave', false, 'checked');
         }
         
+        safeSetValue('maxSessions', result.maxSessions || defaultSettings.maxSessions);
+
         if (result.encryptionKey) {
             safeSetValue('encryptionKey', result.encryptionKey);
         }
         
     } catch (error) {
         console.error('설정 로드 오류:', error);
-        showStatus('설정 로드 중 오류가 발생했습니다.', 'error');
     }
 }
 
@@ -131,9 +136,10 @@ async function saveSettings() {
     
     const autoSaveInterval = parseInt(safeGetValue('autoSaveInterval'));
     const enableAutoSave = safeGetValue('enableAutoSave', 'checked');
+    const maxSessions = parseInt(safeGetValue('maxSessions')) || defaultSettings.maxSessions;
     
-    if (autoSaveInterval < 1 || autoSaveInterval > 60) {
-        showStatus('자동 저장 간격은 1-60분 사이로 설정해주세요.', 'error');
+    if (!Number.isFinite(autoSaveInterval) || autoSaveInterval < 1 || autoSaveInterval > 60) {
+        showStatusInElement('saveSettingsStatus', i18n.getMessage('invalidAutoSaveInterval'), 'error');
         return;
     }
     
@@ -144,7 +150,7 @@ async function saveSettings() {
         const originalBackground = saveSettingsBtn.style.backgroundColor;
         
         saveSettingsBtn.disabled = true;
-        saveSettingsBtn.textContent = '저장 중...';
+        saveSettingsBtn.textContent = i18n.getMessage('saving');
         saveSettingsBtn.style.backgroundColor = '#6c757d';
         saveSettingsBtn.style.cursor = 'not-allowed';
         
@@ -152,7 +158,8 @@ async function saveSettings() {
             // Chrome Storage Local에 저장
             await chrome.storage.local.set({
                 autoSaveInterval: autoSaveInterval,
-                enableAutoSave: enableAutoSave
+                enableAutoSave: enableAutoSave,
+                maxSessions: maxSessions
             });
             
             // Background script에 설정 변경 알림
@@ -188,16 +195,27 @@ async function saveSettings() {
 }
 
 // 설정 초기화
+// 설정은 전부 storage.local에 있다. sync.clear()는 설정을 지우지 못하고
+// 구버전이 sync에 남긴 세션 데이터만 날렸다.
 async function resetSettings() {
-    if (!confirm('모든 설정을 기본값으로 되돌리시겠습니까?')) return;
-    
+    if (!confirm(i18n.getMessage('confirmResetSettings'))) return;
+
     try {
-        await chrome.storage.sync.clear();
+        // 사용자 데이터(세션·토큰·키)는 건드리지 않고 설정 키만 되돌린다.
+        await chrome.storage.local.set({
+            autoSaveInterval: defaultSettings.autoSaveInterval,
+            enableAutoSave: defaultSettings.enableAutoSave,
+            maxSessions: defaultSettings.maxSessions
+        });
+
+        // 자동 저장 알람을 바뀜 설정으로 다시 잡는다.
+        chrome.runtime.sendMessage({ action: 'settingsChanged' });
+
         await loadSettings();
-        showNotification('설정이 기본값으로 초기화되었습니다', 'success');
+        showNotification(i18n.getMessage('settingsReset'), 'success');
     } catch (error) {
         console.error('설정 초기화 오류:', error);
-        showNotification('설정 초기화에 실패했습니다', 'error');
+        showNotification(i18n.getMessage('settingsResetError'), 'error');
     }
 }
 
@@ -218,32 +236,35 @@ async function loadAccountInfo() {
             
             if (response.ok) {
                 const user = await response.json();
-                const encryptionStatus = token.encryptionKey ? '사용자 정의 키' : 'GitHub Token';
+                const encryptionStatus = token.encryptionKey
+                    ? i18n.getMessage('customKey')
+                    : i18n.getMessage('deviceKey');
+                const avatarUrl = /^https:\/\//.test(user.avatar_url || '') ? user.avatar_url : '';
                 
                 githubStatus.innerHTML = `
                     <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 15px;">
-                        <img src="${user.avatar_url || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM2NjdlZWEiLz4KPHN2ZyB4PSIxMCIgeT0iMTAiIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGQ9Ik0xMiAxMmMyLjIxIDAgNC0xLjc5IDQtNHMtMS43OS00LTQtNC00IDEuNzktNCA0IDEuNzkgNCA0IDR6bTAgMmMtMi42NyAwLTggMS4zNC04IDR2MmgxNnYtMmMwLTIuNjYtNS4zMy00LTgtNHoiLz4KPC9zdmc+Cjwvc3ZnPgo='}" 
-                         alt="프로필" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid #667eea;">
+                        <img src="${escapeHtml(avatarUrl)}" 
+                         alt="" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid #667eea;">
                         <div style="text-align: left;">
-                            <p style="font-weight: 600; margin: 0; color: #333;">${user.name || user.login}</p>
-                            <p style="font-size: 12px; margin: 0; color: #666;">${user.email || `${user.login}@github.com`}</p>
-                            <p style="font-size: 11px; margin: 0; color: #28a745;">GitHub Gist 연결됨</p>
-                            <p style="font-size: 11px; margin: 0; color: #007bff;">암호화: ${encryptionStatus}</p>
+                            <p style="font-weight: 600; margin: 0; color: #333;">${escapeHtml(user.name || user.login)}</p>
+                            <p style="font-size: 12px; margin: 0; color: #666;">${escapeHtml(user.email || `${user.login}@github.com`)}</p>
+                            <p style="font-size: 11px; margin: 0; color: #28a745;">${escapeHtml(i18n.getMessage('githubGistConnected'))}</p>
+                            <p style="font-size: 11px; margin: 0; color: #007bff;">${escapeHtml(i18n.getMessage('encryptionLabel'))}: ${escapeHtml(encryptionStatus)}</p>
                         </div>
                     </div>
                     <div style="text-align: center; margin-bottom: 15px;">
-                        <p style="font-size: 12px; color: #666; margin: 0;">이제 탭이 GitHub Gist에 암호화되어 자동으로 저장됩니다</p>
+                        <p style="font-size: 12px; color: #666; margin: 0;">${escapeHtml(i18n.getMessage('gistAutoSaveActive'))}</p>
                     </div>
-                    <button id="disconnectBtn" class="btn btn-secondary">연결 해제</button>
+                    <button id="disconnectBtn" class="btn btn-secondary">${escapeHtml(i18n.getMessage('disconnect'))}</button>
                 `;
                 
                 // 연결 해제 버튼 이벤트 리스너 추가
                 document.getElementById('disconnectBtn').addEventListener('click', handleDisconnect);
             } else {
                 githubStatus.innerHTML = `
-                    <p style="color: #dc3545;">GitHub Token이 유효하지 않습니다</p>
-                    <p style="font-size: 12px; color: #666;">새로운 Token을 생성하여 다시 설정해주세요</p>
-                    <button id="disconnectBtn" class="btn btn-secondary">연결 해제</button>
+                    <p style="color: #dc3545;">${escapeHtml(i18n.getMessage('githubTokenInvalid'))}</p>
+                    <p style="font-size: 12px; color: #666;">${escapeHtml(i18n.getMessage('createNewToken'))}</p>
+                    <button id="disconnectBtn" class="btn btn-secondary">${escapeHtml(i18n.getMessage('disconnect'))}</button>
                 `;
                 document.getElementById('disconnectBtn').addEventListener('click', handleDisconnect);
             }
@@ -279,79 +300,118 @@ async function handleDisconnect() {
         // 연결 해제 후 즉시 상태 새로고침
         await loadAccountInfo();
         
-        showNotification('GitHub Gist 연결이 해제되었습니다', 'success');
+        showNotification(i18n.getMessage('githubDisconnected'), 'success');
     } catch (error) {
         console.error('연결 해제 오류:', error);
-        showNotification('연결 해제 중 오류가 발생했습니다', 'error');
+        showNotification(i18n.getMessage('githubDisconnectError'), 'error');
     }
 }
+
+// 백업에 담기는 키. 토큰·암호화 키는 평문 파일로 나가면 계정 탈취 + 복호화가 동시에 뚫리므로 제외한다.
+const EXPORTABLE_KEYS = ['sessions', 'gistIds', 'autoSaveInterval', 'enableAutoSave', 'maxSessions', 'lastSaved'];
+const SENSITIVE_KEYS = ['githubToken', 'encryptionKey', 'vaultKey'];
 
 // 데이터 내보내기
 async function exportData() {
     try {
-        const data = await chrome.storage.local.get();
-        const dataStr = JSON.stringify(data, null, 2);
-        const dataBlob = new Blob([dataStr], { type: 'application/json' });
-        
+        const data = await chrome.storage.local.get(EXPORTABLE_KEYS);
+        const payload = {
+            __tabvault_backup__: 1,
+            exportedAt: new Date().toISOString(),
+            data
+        };
+        const dataBlob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+
         const url = URL.createObjectURL(dataBlob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `tab-saver-backup-${new Date().toISOString().split('T')[0]}.json`;
+        link.download = `tabvault-backup-${new Date().toISOString().split('T')[0]}.json`;
         link.click();
-        
+
         URL.revokeObjectURL(url);
-        showNotification('데이터가 내보내기되었습니다', 'success');
+        showStatusInElement('dataManagementStatus', i18n.getMessage('dataExported'), 'success');
     } catch (error) {
         console.error('데이터 내보내기 오류:', error);
-        showNotification('데이터 내보내기에 실패했습니다', 'error');
+        showStatusInElement('dataManagementStatus', i18n.getMessage('dataExportError'), 'error');
     }
 }
 
 // 데이터 가져오기
 async function importData() {
-    try {
-        const input = document.createElement('input');
-        input.type = 'file';
-        input.accept = '.json';
-        
-        input.onchange = async (event) => {
-            const file = event.target.files[0];
-            if (!file) return;
-            
-            const reader = new FileReader();
-            reader.onload = async (e) => {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    await chrome.storage.local.clear();
-                    await chrome.storage.local.set(data);
-                    
-                    showNotification('데이터가 성공적으로 가져와졌습니다', 'success');
-                } catch (error) {
-                    console.error('데이터 파싱 오류:', error);
-                    showNotification('잘못된 파일 형식입니다', 'error');
-                }
-            };
-            reader.readAsText(file);
-        };
-        
-        input.click();
-    } catch (error) {
-        console.error('데이터 가져오기 오류:', error);
-        showNotification('데이터 가져오기에 실패했습니다', 'error');
-    }
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+
+    input.onchange = async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+
+            // 구버전 백업(전체 storage 덤프)과 새 포맷 모두 받아준다.
+            const incoming = parsed && parsed.__tabvault_backup__ ? parsed.data : parsed;
+
+            if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) {
+                showStatusInElement('dataManagementStatus', i18n.getMessage('invalidFileFormat'), 'error');
+                return;
+            }
+
+            // 알려진 키만, 그중에서도 민감 키는 버리고 받는다.
+            const safe = {};
+            for (const key of EXPORTABLE_KEYS) {
+                if (key in incoming && !SENSITIVE_KEYS.includes(key)) safe[key] = incoming[key];
+            }
+
+            if (Object.keys(safe).length === 0) {
+                showStatusInElement('dataManagementStatus', i18n.getMessage('invalidFileFormat'), 'error');
+                return;
+            }
+
+            if (safe.sessions !== undefined && !Array.isArray(safe.sessions)) {
+                showStatusInElement('dataManagementStatus', i18n.getMessage('invalidFileFormat'), 'error');
+                return;
+            }
+
+            if (!confirm(i18n.getMessage('confirmImport'))) return;
+
+            // 쓰기 전 스냅샷을 떠두고, 실패하면 되돌린다.
+            const snapshot = await chrome.storage.local.get(EXPORTABLE_KEYS);
+            try {
+                await chrome.storage.local.set(safe);
+            } catch (writeError) {
+                await chrome.storage.local.set(snapshot);
+                throw writeError;
+            }
+
+            chrome.runtime.sendMessage({ action: 'settingsChanged' });
+            await loadSettings();
+            showStatusInElement('dataManagementStatus', i18n.getMessage('dataImported'), 'success');
+        } catch (error) {
+            console.error('데이터 가져오기 오류:', error);
+            showStatusInElement('dataManagementStatus', i18n.getMessage('invalidFileFormat'), 'error');
+        }
+    };
+
+    input.click();
 }
 
 // 모든 데이터 삭제
 async function clearAllData() {
-    if (!confirm('정말로 모든 데이터를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) return;
-    
+    if (!confirm(i18n.getMessage('confirmClearAllData'))) return;
+
     try {
         await chrome.storage.local.clear();
         await chrome.storage.sync.clear();
-        showNotification('모든 데이터가 삭제되었습니다', 'success');
+        chrome.runtime.sendMessage({ action: 'settingsChanged' });
+
+        await loadSettings();
+        await loadAccountInfo();
+        showStatusInElement('dataManagementStatus', i18n.getMessage('allDataDeleted'), 'success');
     } catch (error) {
         console.error('데이터 삭제 오류:', error);
-        showNotification('데이터 삭제에 실패했습니다', 'error');
+        showStatusInElement('dataManagementStatus', i18n.getMessage('dataDeleteError'), 'error');
     }
 }
 
@@ -427,21 +487,6 @@ function setupEventListeners() {
         clearAllDataBtn.addEventListener('click', clearAllData);
     }
     
-    // 설정 변경 시 자동 저장 (선택사항)
-    const autoSaveElements = [
-        autoSaveInterval, enableAutoSave, maxSessions, saveFavicon,
-        saveWindowInfo, closeCurrentTabs, restoreWindowLayout,
-        showSaveNotification, showRestoreNotification
-    ].filter(element => element !== null); // null 요소 제거
-    
-    autoSaveElements.forEach(element => {
-        if (element) {
-            element.addEventListener('change', () => {
-                // 자동 저장을 원한다면 여기서 saveSettings() 호출
-                // showNotification('설정이 자동으로 저장되었습니다', 'success');
-            });
-        }
-    });
 }
 
 // GitHub Token 저장
@@ -453,7 +498,8 @@ async function saveGitHubToken() {
         return;
     }
     
-    if (!token.startsWith('ghp_')) {
+    // classic(ghp_/gho_/ghu_/ghs_)과 fine-grained(github_pat_) 토큰을 모두 허용한다.
+    if (!/^(ghp_|gho_|ghu_|ghs_|github_pat_)/.test(token)) {
         showStatusInElement('githubTokenStatus', i18n.getMessage('invalidGitHubTokenFormat'), 'error');
         return;
     }
@@ -513,34 +559,6 @@ async function testGitHubToken() {
         console.error('GitHub 연결 테스트 오류:', error);
         showStatusInElement('githubTokenStatus', i18n.getMessage('githubConnectionTestError'), 'error');
     }
-}
-
-// 상태 메시지 표시
-function showStatus(message, type) {
-    const statusElement = document.getElementById('status');
-    if (!statusElement) {
-        console.error('status 요소를 찾을 수 없습니다');
-        return;
-    }
-    
-    // 기존 클래스 제거
-    statusElement.className = 'status';
-    
-    // 메시지 설정
-    statusElement.textContent = message;
-    
-    // 타입에 따른 클래스 추가
-    if (type) {
-        statusElement.classList.add(type);
-    }
-    
-    // 표시
-    statusElement.style.display = 'block';
-    
-    // 5초 후 자동 숨김
-    setTimeout(() => {
-        statusElement.style.display = 'none';
-    }, 5000);
 }
 
 // 암호화 키 저장

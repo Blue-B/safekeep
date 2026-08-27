@@ -732,21 +732,13 @@ body {
     accent-color: #3b82f6;
 }
 
-.session-item.selecting {
-    background: #f8fafc;
-    border-color: #cbd5e1;
-}
-
-.session-item.selecting:hover {
-    background: #f1f5f9;
-}
-
-.session-item.selecting.selected {
+/* JS는 'selected'만 붙인다. 'selecting'까지 요구하면 선택 표시가 절대 적용되지 않는다. */
+.session-item.selected {
     background: #eff6ff;
     border-color: #3b82f6;
 }
 
-.session-item.selecting.selected::before {
+.session-item.selected::before {
     content: '';
     position: absolute;
     left: 0;
