@@ -1,9 +1,9 @@
 {
   "appName": {
-    "message": "TabVault - Secure Tab Manager"
+    "message": "Safekeep: Encrypted Tab & Session Manager"
   },
   "appDescription": {
-    "message": "Automatically save and restore browser sessions with cross-device synchronization. Secure, encrypted storage with GitHub Gist sync."
+    "message": "Save and restore tabs across devices with encrypted sync to your private GitHub Gist."
   },
   "subtitle": {
     "message": "Tab Restorer"
@@ -117,7 +117,7 @@
     "message": "GitHub Personal Access Token Setup"
   },
   "githubTokenDescription": {
-    "message": "To restore tabs on other computers, set up GitHub Gist."
+    "message": "To restore tabs on other computers, enter a GitHub token and the same sync passphrase on every device."
   },
   "tokenCreationSteps": {
     "message": "Token Creation Steps:"
@@ -162,13 +162,52 @@
     "message": "Encryption Method:"
   },
   "customEncryptionKey": {
-    "message": "Custom Encryption Key (Optional):"
+    "message": "Sync Passphrase:"
   },
   "saveEncryptionKey": {
-    "message": "Save Encryption Key"
+    "message": "Save Sync Passphrase"
   },
   "resetToDefault": {
-    "message": "Reset to Default"
+    "message": "Remove Passphrase"
+  },
+  "aesEncryption": {
+    "message": "AES-GCM 256-bit encryption"
+  },
+  "pbkdf2Encryption": {
+    "message": "PBKDF2-SHA-256 derives the encryption key from your sync passphrase"
+  },
+  "samePassphraseEveryDevice": {
+    "message": "Use the same passphrase on every device"
+  },
+  "passphraseNeverUploaded": {
+    "message": "The passphrase never leaves this browser"
+  },
+  "syncPassphraseWarning": {
+    "message": "If you forget or change this passphrase, existing synced sessions cannot be decrypted."
+  },
+  "syncPassphrasePlaceholder": {
+    "message": "At least 12 characters"
+  },
+  "syncPassphraseHelp": {
+    "message": "Required for GitHub sync. Enter the same passphrase on every device. 32 characters or more is recommended."
+  },
+  "passphraseStorage": {
+    "message": "Sync Passphrase Storage"
+  },
+  "passphraseStoredLocally": {
+    "message": "Stored only in this browser's local extension storage"
+  },
+  "passphraseNotSynced": {
+    "message": "Not uploaded to GitHub or synced by Chrome"
+  },
+  "passphraseBackup": {
+    "message": "Keep your own secure backup for new devices"
+  },
+  "tokenStorageDisclosure": {
+    "message": "GitHub Token: Chrome extension local storage"
+  },
+  "passphraseStorageDisclosure": {
+    "message": "Sync Passphrase: Chrome extension local storage"
   },
   "saveSettings": {
     "message": "Save Settings"
@@ -195,7 +234,7 @@
     "message": "Error checking auto save status"
   },
   "customKey": {
-    "message": "Custom Key"
+    "message": "Sync passphrase configured"
   },
   "tokenError": {
     "message": "Token Error"
@@ -354,25 +393,34 @@
     "message": "Error saving settings."
   },
   "enterEncryptionKey": {
-    "message": "Please enter encryption key."
+    "message": "Please enter a sync passphrase."
   },
   "encryptionKeyTooShort": {
-    "message": "Encryption key must be at least 8 characters long."
+    "message": "The sync passphrase must be at least 12 characters."
   },
   "encryptionKeySaved": {
-    "message": "Encryption key saved successfully."
+    "message": "Sync passphrase saved."
   },
   "encryptionKeySaveError": {
-    "message": "Error saving encryption key."
+    "message": "Could not save the sync passphrase."
   },
   "encryptionKeyReset": {
-    "message": "Encryption key reset to default."
+    "message": "Sync passphrase removed."
   },
   "encryptionKeyResetError": {
-    "message": "Error resetting encryption key."
+    "message": "Could not remove the sync passphrase."
   },
   "confirmResetEncryptionKey": {
-    "message": "Are you sure you want to reset the encryption key to default (GitHub Token)?\n\nWarning: Existing encrypted data will become undecryptable."
+    "message": "Remove the sync passphrase from this browser?"
+  },
+  "syncPassphraseRequired": {
+    "message": "Enter a sync passphrase of at least 12 characters before enabling GitHub sync."
+  },
+  "syncPassphraseMismatch": {
+    "message": "This passphrase cannot decrypt the existing Gist. Enter the passphrase used on the other device."
+  },
+  "disconnectBeforeRemovingPassphrase": {
+    "message": "Disconnect GitHub before removing the sync passphrase."
   },
   "noName": {
     "message": "No name"
@@ -436,7 +484,7 @@
     "message": "Export Data"
   },
   "gistAutoSaveActive": {
-    "message": "Your tabs are now encrypted and saved to GitHub Gist automatically"
+    "message": "Encrypted GitHub Gist sync is configured"
   },
   "githubDisconnectError": {
     "message": "Error while disconnecting"

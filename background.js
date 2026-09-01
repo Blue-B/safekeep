@@ -1,6 +1,14 @@
 // GitHub Gist 기반 세션 저장 백그라운드 워커
+importScripts('crypto.js');
+
 const AUTO_SAVE_ALARM = 'tabvault-auto-save';
 const LEGACY_DEFAULT_KEY = 'tab-saver-default-key';
+const {
+  decryptData,
+  decryptSyncEnvelope,
+  encryptSyncEnvelope,
+  generateLegacyEncryptionKey
+} = globalThis.SafekeepCrypto;
 
 // Gist는 read-modify-write라 동시 실행되면 서로를 덮어쓴다. 모든 원격 쓰기를 이 체인에 직렬화한다.
 let gistWriteQueue = Promise.resolve();
@@ -9,115 +17,6 @@ function queueGistWrite(task) {
   // 큐 자체는 실패로 끊기면 안 되므로 결과를 흡수한 체인을 유지한다.
   gistWriteQueue = run.then(() => undefined, () => undefined);
   return run;
-}
-
-// 암호화/복호화 유틸리티 함수들
-async function generateEncryptionKey(baseKey) {
-  // SHA-256으로 키 생성
-  const encoder = new TextEncoder();
-  const data = encoder.encode(baseKey + 'tab-saver-salt');
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray;
-}
-
-async function encryptData(data, key) {
-  try {
-    const encoder = new TextEncoder();
-    const jsonString = JSON.stringify(data);
-    const dataBuffer = encoder.encode(jsonString);
-    
-    // 랜덤 IV 생성
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    
-    // AES-GCM으로 암호화
-    const cryptoKey = await crypto.subtle.importKey(
-      'raw',
-      new Uint8Array(key),
-      { name: 'AES-GCM' },
-      false,
-      ['encrypt']
-    );
-    
-    const encryptedBuffer = await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv: iv },
-      cryptoKey,
-      dataBuffer
-    );
-    
-    // IV와 암호화된 데이터를 Base64로 인코딩
-    const encryptedArray = new Uint8Array(encryptedBuffer);
-    const combined = new Uint8Array(iv.length + encryptedArray.length);
-    combined.set(iv);
-    combined.set(encryptedArray, iv.length);
-    
-    return bytesToBase64(combined);
-  } catch (error) {
-    console.error('암호화 오류:', error);
-    throw error;
-  }
-}
-
-async function decryptData(encryptedData, key) {
-  // Base64 디코딩
-  const binary = atob(encryptedData);
-  const combined = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    combined[i] = binary.charCodeAt(i);
-  }
-
-  // IV 추출 (처음 12바이트)
-  const iv = combined.slice(0, 12);
-  const encryptedArray = combined.slice(12);
-
-  // AES-GCM으로 복호화
-  const cryptoKey = await crypto.subtle.importKey(
-    'raw',
-    new Uint8Array(key),
-    { name: 'AES-GCM' },
-    false,
-    ['decrypt']
-  );
-
-  const decryptedBuffer = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv: iv },
-    cryptoKey,
-    encryptedArray
-  );
-
-  const jsonString = new TextDecoder().decode(decryptedBuffer);
-  return JSON.parse(jsonString);
-}
-
-// 대용량에서 String.fromCharCode(...bytes)는 인자 수 한도를 넘겨 RangeError가 난다.
-function bytesToBase64(bytes) {
-  const CHUNK = 0x8000;
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
-  }
-  return btoa(binary);
-}
-
-// 저장소 전용 랜덤 키. 토큰을 로테이션해도 기존 데이터를 계속 읽을 수 있게 한다.
-async function getOrCreateVaultKey() {
-  const result = await chrome.storage.local.get('vaultKey');
-  if (result.vaultKey) return result.vaultKey;
-
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  const vaultKey = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
-  await chrome.storage.local.set({ vaultKey });
-  return vaultKey;
-}
-
-// 암호화 키 가져오기 (쓰기 전용)
-async function getEncryptionKey() {
-  // 사용자가 직접 지정한 키가 있으면 그 의도를 존중한다.
-  const result = await chrome.storage.local.get('encryptionKey');
-  if (result.encryptionKey) {
-    return await generateEncryptionKey(result.encryptionKey);
-  }
-  return await generateEncryptionKey(await getOrCreateVaultKey());
 }
 
 // 복호화 후보 키들 (읽기 전용). 과거 스킴으로 암호화된 Gist도 계속 열리게 한다.
@@ -130,7 +29,7 @@ async function getDecryptionKeyCandidates() {
   if (store.githubToken) bases.push(store.githubToken);
   bases.push(LEGACY_DEFAULT_KEY);
 
-  return await Promise.all(bases.map(base => generateEncryptionKey(base)));
+  return await Promise.all(bases.map(base => generateLegacyEncryptionKey(base)));
 }
 
 // 후보 키를 순차 시도. 전부 실패하면 던져서 호출부가 '읽기 실패'를 구분할 수 있게 한다.
@@ -277,7 +176,7 @@ function saveToGitHubGist(session, accountEmail) {
       }
 
       // 기존 Gist ID 가져오기
-      const gistId = await getGistId(accountEmail);
+      const gistId = await getGistId(accountEmail, token);
 
       // 기존 세션 목록 가져오기
       let sessions = [];
@@ -329,12 +228,32 @@ async function getGitHubToken() {
   }
 }
 
-// Gist ID 가져오기
-async function getGistId(accountEmail) {
+// Gist ID 가져오기. 새 기기에서는 로컬 ID가 없으므로 GitHub에서 기존 저장소를 찾는다.
+async function getGistId(accountEmail, token) {
   try {
     const result = await chrome.storage.local.get('gistIds');
     const gistIds = result.gistIds || {};
-    return gistIds[accountEmail];
+    if (gistIds[accountEmail]) return gistIds[accountEmail];
+    if (!token) return null;
+
+    // ponytail: 최근 Gist 100개만 확인한다. 실제 사용자가 이 한도를 넘길 때 페이지네이션을 추가한다.
+    const response = await fetch('https://api.github.com/gists?per_page=100', {
+      headers: {
+        'Authorization': `token ${token}`,
+        'Accept': 'application/vnd.github.v3+json'
+      }
+    });
+    if (!response.ok) return null;
+
+    const gists = await response.json();
+    const existing = gists
+      .filter(gist => gist.files?.['tab-sessions.json'])
+      .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))[0];
+    if (!existing) return null;
+
+    gistIds[accountEmail] = existing.id;
+    await chrome.storage.local.set({ gistIds });
+    return existing.id;
   } catch (error) {
     console.log('Gist ID 가져오기 실패:', error);
     return null;
@@ -368,11 +287,31 @@ async function loadSessionsFromGist(gistId, token) {
       return [];
     }
 
-    const isJson = content.trim().startsWith('{') || content.trim().startsWith('[');
     let parsed;
+    if (content.trim().startsWith('{')) {
+      let envelope;
+      try {
+        envelope = JSON.parse(content);
+      } catch (error) {
+        console.error('암호화 데이터 파싱 실패:', error.message);
+        return null;
+      }
 
-    if (isJson) {
-      // 암호화 이전 포맷(평문 JSON) 하위 호환
+      const { encryptionKey } = await chrome.storage.local.get('encryptionKey');
+      if (!encryptionKey) {
+        await chrome.storage.local.set({ syncError: 'syncPassphraseRequired' });
+        console.error('동기화 암호가 설정되지 않음');
+        return null;
+      }
+      try {
+        parsed = await decryptSyncEnvelope(envelope, encryptionKey);
+      } catch (error) {
+        await chrome.storage.local.set({ syncError: 'syncPassphraseMismatch' });
+        console.error('동기화 암호 불일치 또는 데이터 손상:', error.message);
+        return null;
+      }
+    } else if (content.trim().startsWith('[')) {
+      // 암호화 이전 평문 배열 하위 호환
       try {
         parsed = JSON.parse(content);
       } catch (error) {
@@ -380,11 +319,12 @@ async function loadSessionsFromGist(gistId, token) {
         return null;
       }
     } else {
-      // 암호화된 데이터: 후보 키를 순차로 시도
+      // v2 이전 암호문 하위 호환. 다음 저장 시 PBKDF2 형식으로 자동 이전된다.
       try {
         parsed = await decryptWithCandidates(content);
       } catch (error) {
-        console.error('복호화 실패:', error.message);
+        await chrome.storage.local.set({ syncError: 'syncPassphraseMismatch' });
+        console.error('레거시 데이터 복호화 실패:', error.message);
         return null;
       }
     }
@@ -394,6 +334,7 @@ async function loadSessionsFromGist(gistId, token) {
       return null;
     }
 
+    await chrome.storage.local.remove('syncError');
     console.log('Gist에서 세션 불러옴:', parsed.length, '개');
     return parsed;
   } catch (error) {
@@ -405,12 +346,16 @@ async function loadSessionsFromGist(gistId, token) {
 // Gist 업데이트 또는 생성
 async function updateOrCreateGist(sessions, accountEmail, token, gistId) {
   try {
-    // 데이터 암호화
-    const encryptionKey = await getEncryptionKey();
-    const encryptedContent = await encryptData(sessions, encryptionKey);
+    const { encryptionKey } = await chrome.storage.local.get('encryptionKey');
+    if (!encryptionKey) {
+      await chrome.storage.local.set({ syncError: 'syncPassphraseRequired' });
+      console.error('GitHub 동기화에는 동기화 암호가 필요합니다');
+      return false;
+    }
+    const encryptedContent = await encryptSyncEnvelope(sessions, encryptionKey);
     
     const gistData = {
-      description: `Tab Saver Sessions for ${accountEmail} (Encrypted)`,
+      description: `Safekeep Sessions for ${accountEmail} (Encrypted)`,
       public: false,
       files: {
         'tab-sessions.json': {
@@ -456,6 +401,7 @@ async function updateOrCreateGist(sessions, accountEmail, token, gistId) {
         await chrome.storage.local.set({ gistIds: gistIds });
       }
       
+      await chrome.storage.local.remove('syncError');
       return true;
     } else {
       throw new Error('Gist 업데이트 실패');
@@ -509,7 +455,7 @@ async function loadSessionsFromGitHubGist() {
     }
     
     // Gist ID 가져오기
-    const gistId = await getGistId(accountEmail);
+    const gistId = await getGistId(accountEmail, token);
     
     if (!gistId) {
       console.log('Gist ID가 없음');
@@ -846,7 +792,7 @@ async function deleteSession(sessionId) {
         if (userResponse.ok) {
           const user = await userResponse.json();
           const accountEmail = user.email || `${user.login}@github.com`;
-          const gistId = await getGistId(accountEmail);
+          const gistId = await getGistId(accountEmail, token);
           
           if (gistId) {
             // 읽기-수정-쓰기를 저장과 같은 큐에서 직렬 처리
@@ -919,7 +865,7 @@ async function deleteMultipleSessions(sessionIds) {
 }
 
 // 메시지 리스너
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
   console.log('메시지 수신:', request.action);
   
   switch (request.action) {
@@ -988,7 +934,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
 // 확장프로그램 설치/업데이트 시 초기화
 chrome.runtime.onInstalled.addListener(() => {
-  console.log('Tab Saver 확장프로그램이 설치되었습니다');
+  console.log('Safekeep 확장 프로그램이 설치되었습니다');
   startAutoSave();
 });
 

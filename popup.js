@@ -1,5 +1,4 @@
-// DOM 요소들
-const logoutBtn = document.getElementById('logoutBtn');
+// 팝업 DOM 요소들
 const saveNowBtn = document.getElementById('saveNowBtn');
 const loadingSpinner = document.getElementById('loadingSpinner');
 const notification = document.getElementById('notification');
@@ -10,17 +9,8 @@ const languageSelector = document.getElementById('languageSelector');
 
 // 세션 상세 보기 요소들
 const sessionsList = document.getElementById('sessionsList');
-const sessionDetail = document.getElementById('sessionDetail');
-const backToListBtn = document.getElementById('backToList');
-const detailTitle = document.getElementById('detailTitle');
-const detailTime = document.getElementById('detailTime');
-const detailTabCount = document.getElementById('detailTabCount');
-const detailWindowCount = document.getElementById('detailWindowCount');
 const windowTabsList = document.getElementById('windowTabsList');
 const filterInput = document.getElementById('filterInput');
-const restoreSelectedBtn = document.getElementById('restoreSelected');
-const restoreSessionBtn = document.getElementById('restoreSession');
-const deleteSessionBtn = document.getElementById('deleteSession');
 
 // 여러 세션 선택 관련 요소들
 const selectAllBtn = document.getElementById('selectAllBtn');
@@ -43,6 +33,11 @@ function escapeHtml(value) {
         '"': '&quot;',
         "'": '&#39;'
     })[ch]);
+}
+
+function replaceSafeHtml(element, html) {
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    element.replaceChildren(...parsed.body.childNodes);
 }
 
 // 일반 함수에서 this는 전역 객체라 this.currentLocale은 항상 undefined였다.
@@ -80,7 +75,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 // i18n 초기화 완료 이벤트 리스너
-window.addEventListener('i18nReady', async (event) => {
+window.addEventListener('i18nReady', async () => {
     try {
         // 이미 초기화되었는지 확인
         if (document.getElementById('statusText')?.textContent === i18n.getMessage('checking')) {
@@ -92,7 +87,7 @@ window.addEventListener('i18nReady', async (event) => {
 });
 
 // 언어 변경 이벤트 리스너
-window.addEventListener('languageChanged', async (event) => {
+window.addEventListener('languageChanged', async () => {
     try {
         // 언어 변경 후 상태 다시 업데이트
         await updateSimpleStatus();
@@ -145,11 +140,8 @@ async function initializePopup() {
 async function initializeLanguageSelector() {
     try {
         if (languageSelector && typeof i18n !== 'undefined') {
-            // 기존 내용 제거
-            languageSelector.innerHTML = '';
-            // 새로운 언어 선택기 생성
             const selector = i18n.createLanguageSelector();
-            languageSelector.appendChild(selector);
+            languageSelector.replaceChildren(selector);
         }
     } catch (error) {
         console.error('언어 선택기 초기화 오류:', error);
@@ -205,8 +197,16 @@ async function updateSimpleStatus() {
     logoutBtn.style.display = 'none';
     
     try {
-        const token = await chrome.storage.local.get(['githubToken', 'encryptionKey']);
+        const token = await chrome.storage.local.get(['githubToken', 'encryptionKey', 'syncError']);
         
+        if (token.githubToken && (!token.encryptionKey || token.syncError)) {
+            statusIcon.style.color = '#f59e0b';
+            statusText.textContent = i18n.getMessage(token.syncError || 'syncPassphraseRequired');
+            settingsBtn.style.display = 'inline-block';
+            settingsBtn.textContent = i18n.getMessage('settings');
+            return;
+        }
+
         if (token.githubToken) {
             try {
                 // GitHub API로 사용자 정보 가져오기
@@ -219,7 +219,7 @@ async function updateSimpleStatus() {
                 
                 if (response.ok) {
                     const user = await response.json();
-                    const encryptionStatus = token.encryptionKey ? i18n.getMessage('customKey') : 'GitHub Token';
+                    const encryptionStatus = i18n.getMessage('customKey');
                     statusIcon.textContent = '●';
                     statusIcon.style.color = '#10b981';
                     statusText.textContent = `${user.name || user.login} (${encryptionStatus})`;
@@ -235,7 +235,7 @@ async function updateSimpleStatus() {
                     settingsBtn.textContent = i18n.getMessage('reconfigure');
                     logoutBtn.style.display = 'none';
                 }
-            } catch (fetchError) {
+            } catch {
                 // 네트워크 오류 시에도 로컬 모드로 표시
                 statusIcon.textContent = '●';
                 statusIcon.style.color = '#6b7280';
@@ -270,8 +270,7 @@ async function handleLogout() {
         showLoading(true);
         
         // GitHub Token 삭제
-        await chrome.storage.local.remove('githubToken');
-        await chrome.storage.local.remove('gistIds');
+        await chrome.storage.local.remove(['githubToken', 'gistIds', 'syncError']);
         
         // 즉시 UI 업데이트
         await updateSimpleStatus();
@@ -337,7 +336,7 @@ async function loadSavedSessions() {
         displaySessions(sessions);
     } catch (error) {
         console.error('세션 목록 로드 오류:', error);
-        sessionsList.innerHTML = `<p class="error">${escapeHtml(i18n.getMessage('sessionsLoadError'))}</p>`;
+        replaceSafeHtml(sessionsList, `<p class="error">${escapeHtml(i18n.getMessage('sessionsLoadError'))}</p>`);
     } finally {
         showLoading(false);
     }
@@ -353,12 +352,12 @@ function displaySessions(sessions) {
     updateSelectionButtons();
 
     if (sessions.length === 0) {
-        sessionsList.innerHTML = `
+        replaceSafeHtml(sessionsList, `
             <div class="empty-state">
-                <p>${i18n.getMessage('noSavedSessions')}</p>
-                <p>${i18n.getMessage('saveTabsPrompt')}</p>
+                <p>${escapeHtml(i18n.getMessage('noSavedSessions'))}</p>
+                <p>${escapeHtml(i18n.getMessage('saveTabsPrompt'))}</p>
             </div>
-        `;
+        `);
         return;
     }
     
@@ -399,7 +398,7 @@ function displaySessions(sessions) {
         `;
     }).join('');
     
-    sessionsList.innerHTML = sessionsHTML;
+    replaceSafeHtml(sessionsList, sessionsHTML);
     
     // 이벤트 리스너 추가
     addSessionEventListeners();
@@ -583,7 +582,7 @@ async function showSessionDetail(sessionId) {
             sessionDetailEl.classList.add('active');
             sessionDetailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
-    } catch (error) {
+    } catch {
         showNotification(i18n.getMessage('sessionRestoreError'), 'error');
     } finally {
         showLoading(false);
@@ -614,7 +613,7 @@ function displayWindowTabs(session) {
                 }
             });
         } else if (session.tabs && Array.isArray(session.tabs) && session.tabs.length > 0) {
-            allTabs = session.tabs.map((tab, index) => ({
+            allTabs = session.tabs.map(tab => ({
                 ...tab,
                 windowIndex: 1
             }));
@@ -646,16 +645,16 @@ function displayWindowTabs(session) {
             tabsHTML += `<div class="empty-state"><p>${escapeHtml(i18n.getMessage('noTabsInSession'))}</p></div>`;
         }
 
-        windowTabsList.innerHTML = tabsHTML;
+        replaceSafeHtml(windowTabsList, tabsHTML);
         
     } catch (e) {
         console.error('탭 목록 HTML 생성 중 오류:', e);
-        windowTabsList.innerHTML = `
+        replaceSafeHtml(windowTabsList, `
             <div class="tab-select-all-row">
                 <label><input type="checkbox" id="tabSelectAll" checked> ${escapeHtml(i18n.getMessage('selectAll'))}</label>
             </div>
             <div class="empty-state"><p>${escapeHtml(i18n.getMessage('tabListRenderError'))}</p></div>
-        `;
+        `);
     }
     
     addFilterEventListeners();

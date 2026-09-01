@@ -1,4 +1,4 @@
-// Internationalization utility for TabVault
+// Internationalization utility for Safekeep
 class I18n {
     constructor() {
         this.currentLocale = 'en';
@@ -103,15 +103,19 @@ class I18n {
     createLanguageSelector() {
         const container = document.createElement('div');
         container.className = 'language-selector';
-        container.innerHTML = `
-            <label for="languageSelect">${this.getMessage('language')}:</label>
-            <select id="languageSelect">
-                <option value="en" ${this.currentLocale === 'en' ? 'selected' : ''}>${this.getMessage('english')}</option>
-                <option value="ko" ${this.currentLocale === 'ko' ? 'selected' : ''}>${this.getMessage('korean')}</option>
-            </select>
-        `;
-
-        const select = container.querySelector('#languageSelect');
+        const label = document.createElement('label');
+        label.htmlFor = 'languageSelect';
+        label.textContent = `${this.getMessage('language')}:`;
+        const select = document.createElement('select');
+        select.id = 'languageSelect';
+        for (const [value, text] of [['en', this.getMessage('english')], ['ko', this.getMessage('korean')]]) {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = text;
+            option.selected = this.currentLocale === value;
+            select.append(option);
+        }
+        container.append(label, select);
         select.addEventListener('change', async (e) => {
             await this.setLanguage(e.target.value);
             // 언어 변경 후 즉시 적용

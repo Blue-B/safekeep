@@ -21,15 +21,18 @@ function initializeDOMElements() {
     languageSelector = document.getElementById('languageSelector');
 }
 
-// 외부에서 온 값을 innerHTML에 넣기 전 이스케이프한다.
-function escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>"']/g, ch => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    })[ch]);
+function createTextElement(tagName, text, style = '') {
+    const element = document.createElement(tagName);
+    element.textContent = text;
+    element.style.cssText = style;
+    return element;
+}
+
+async function refreshSyncError() {
+    const { githubToken } = await chrome.storage.local.get('githubToken');
+    if (!githubToken) return null;
+    await chrome.runtime.sendMessage({ action: 'getSessions' });
+    return (await chrome.storage.local.get('syncError')).syncError || null;
 }
 
 // 기본 설정값
@@ -65,9 +68,8 @@ async function initializeLanguageSelector() {
     try {
         if (languageSelector && typeof i18n !== 'undefined') {
             // i18nReady가 다시 불려도 선택기가 중복되지 않게 비우고 그린다.
-            languageSelector.innerHTML = '';
             const selector = i18n.createLanguageSelector();
-            languageSelector.appendChild(selector);
+            languageSelector.replaceChildren(selector);
         }
     } catch (error) {
         console.error('언어 선택기 초기화 오류:', error);
@@ -104,11 +106,11 @@ async function loadSettings() {
         }
         
         // 자동 저장 설정 - 명시적으로 true인 경우만 활성화, 기본값은 false
-        if (result.enableAutoSave !== undefined) {
-            safeSetValue('enableAutoSave', result.enableAutoSave, 'checked');
-        } else {
+        if (result.enableAutoSave === undefined) {
             // 설정이 없는 경우 기본적으로 false로 설정
             safeSetValue('enableAutoSave', false, 'checked');
+        } else {
+            safeSetValue('enableAutoSave', result.enableAutoSave, 'checked');
         }
         
         safeSetValue('maxSessions', result.maxSessions || defaultSettings.maxSessions);
@@ -223,7 +225,7 @@ async function resetSettings() {
 async function loadAccountInfo() {
     try {
         const githubStatus = document.getElementById('githubStatus');
-        const token = await chrome.storage.local.get(['githubToken', 'encryptionKey']);
+        const token = await chrome.storage.local.get(['githubToken', 'encryptionKey', 'syncError']);
         
         if (token.githubToken) {
             // GitHub API로 사용자 정보 가져오기
@@ -237,65 +239,61 @@ async function loadAccountInfo() {
             if (response.ok) {
                 const user = await response.json();
                 const encryptionStatus = token.encryptionKey
-                    ? i18n.getMessage('customKey')
-                    : i18n.getMessage('deviceKey');
+                    ? i18n.getMessage(token.syncError || 'customKey')
+                    : i18n.getMessage('syncPassphraseRequired');
                 const avatarUrl = /^https:\/\//.test(user.avatar_url || '') ? user.avatar_url : '';
                 
-                githubStatus.innerHTML = `
-                    <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 15px;">
-                        <img src="${escapeHtml(avatarUrl)}" 
-                         alt="" style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid #667eea;">
-                        <div style="text-align: left;">
-                            <p style="font-weight: 600; margin: 0; color: #333;">${escapeHtml(user.name || user.login)}</p>
-                            <p style="font-size: 12px; margin: 0; color: #666;">${escapeHtml(user.email || `${user.login}@github.com`)}</p>
-                            <p style="font-size: 11px; margin: 0; color: #28a745;">${escapeHtml(i18n.getMessage('githubGistConnected'))}</p>
-                            <p style="font-size: 11px; margin: 0; color: #007bff;">${escapeHtml(i18n.getMessage('encryptionLabel'))}: ${escapeHtml(encryptionStatus)}</p>
-                        </div>
-                    </div>
-                    <div style="text-align: center; margin-bottom: 15px;">
-                        <p style="font-size: 12px; color: #666; margin: 0;">${escapeHtml(i18n.getMessage('gistAutoSaveActive'))}</p>
-                    </div>
-                    <button id="disconnectBtn" class="btn btn-secondary">${escapeHtml(i18n.getMessage('disconnect'))}</button>
-                `;
-                
-                // 연결 해제 버튼 이벤트 리스너 추가
-                document.getElementById('disconnectBtn').addEventListener('click', handleDisconnect);
+                const accountCard = document.createElement('div');
+                accountCard.style.cssText = 'display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 15px;';
+                const avatar = document.createElement('img');
+                avatar.src = avatarUrl;
+                avatar.alt = '';
+                avatar.style.cssText = 'width: 40px; height: 40px; border-radius: 50%; border: 2px solid #667eea;';
+                const accountDetails = document.createElement('div');
+                accountDetails.style.textAlign = 'left';
+                accountDetails.append(
+                    createTextElement('p', user.name || user.login, 'font-weight: 600; margin: 0; color: #333;'),
+                    createTextElement('p', user.email || `${user.login}@github.com`, 'font-size: 12px; margin: 0; color: #666;'),
+                    createTextElement('p', i18n.getMessage('githubGistConnected'), 'font-size: 11px; margin: 0; color: #28a745;'),
+                    createTextElement('p', `${i18n.getMessage('encryptionLabel')}: ${encryptionStatus}`, 'font-size: 11px; margin: 0; color: #007bff;')
+                );
+                accountCard.append(avatar, accountDetails);
+
+                const syncInfo = createTextElement('p', i18n.getMessage('gistAutoSaveActive'), 'font-size: 12px; color: #666; margin: 0 0 15px; text-align: center;');
+                const disconnectBtn = createTextElement('button', i18n.getMessage('disconnect'));
+                disconnectBtn.id = 'disconnectBtn';
+                disconnectBtn.className = 'btn btn-secondary';
+                disconnectBtn.addEventListener('click', handleDisconnect);
+                githubStatus.replaceChildren(accountCard, syncInfo, disconnectBtn);
             } else {
-                githubStatus.innerHTML = `
-                    <p style="color: #dc3545;">${escapeHtml(i18n.getMessage('githubTokenInvalid'))}</p>
-                    <p style="font-size: 12px; color: #666;">${escapeHtml(i18n.getMessage('createNewToken'))}</p>
-                    <button id="disconnectBtn" class="btn btn-secondary">${escapeHtml(i18n.getMessage('disconnect'))}</button>
-                `;
-                document.getElementById('disconnectBtn').addEventListener('click', handleDisconnect);
+                const invalidToken = createTextElement('p', i18n.getMessage('githubTokenInvalid'), 'color: #dc3545;');
+                const tokenHelp = createTextElement('p', i18n.getMessage('createNewToken'), 'font-size: 12px; color: #666;');
+                const disconnectBtn = createTextElement('button', i18n.getMessage('disconnect'));
+                disconnectBtn.id = 'disconnectBtn';
+                disconnectBtn.className = 'btn btn-secondary';
+                disconnectBtn.addEventListener('click', handleDisconnect);
+                githubStatus.replaceChildren(invalidToken, tokenHelp, disconnectBtn);
             }
         } else {
-            githubStatus.innerHTML = `
-                <p>GitHub Gist 연결이 필요합니다</p>
-                <p style="font-size: 12px; color: #666;">아래에서 Personal Access Token을 설정하세요</p>
-                <div style="background: #f8f9fa; padding: 10px; border-radius: 6px; margin: 10px 0;">
-                    <p style="font-size: 11px; margin: 0; color: #666;">
-                        <strong>Token 없이도 사용 가능:</strong> 로컬 모드로 탭 저장/복원 가능
-                    </p>
-                    <p style="font-size: 11px; margin: 5px 0 0 0; color: #007bff;">
-                        <strong>암호화:</strong> GitHub Gist 사용 시 자동으로 AES 암호화 적용
-                    </p>
-                </div>
-            `;
+            githubStatus.replaceChildren(
+                createTextElement('p', i18n.getMessage('githubTokenDescription')),
+                createTextElement('p', i18n.getMessage('localModeMessage'), 'font-size: 12px; color: #666;'),
+                createTextElement('p', i18n.getMessage('aesEncryption'), 'font-size: 11px; color: #007bff;')
+            );
         }
     } catch (error) {
         console.error('GitHub 상태 로드 오류:', error);
-        document.getElementById('githubStatus').innerHTML = `
-            <p style="color: #dc3545;">GitHub 상태 확인 중 오류가 발생했습니다</p>
-            <p style="font-size: 12px; color: #666;">인터넷 연결을 확인해주세요</p>
-        `;
+        document.getElementById('githubStatus').replaceChildren(
+            createTextElement('p', i18n.getMessage('connectionError'), 'color: #dc3545;'),
+            createTextElement('p', i18n.getMessage('githubConnectionTestError'), 'font-size: 12px; color: #666;')
+        );
     }
 }
 
 // 연결 해제 처리
 async function handleDisconnect() {
     try {
-        await chrome.storage.local.remove('githubToken');
-        await chrome.storage.local.remove('gistIds');
+        await chrome.storage.local.remove(['githubToken', 'gistIds', 'syncError']);
         
         // 연결 해제 후 즉시 상태 새로고침
         await loadAccountInfo();
@@ -316,7 +314,7 @@ async function exportData() {
     try {
         const data = await chrome.storage.local.get(EXPORTABLE_KEYS);
         const payload = {
-            __tabvault_backup__: 1,
+            __safekeep_backup__: 1,
             exportedAt: new Date().toISOString(),
             data
         };
@@ -325,7 +323,7 @@ async function exportData() {
         const url = URL.createObjectURL(dataBlob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `tabvault-backup-${new Date().toISOString().split('T')[0]}.json`;
+        link.download = `safekeep-backup-${new Date().toISOString().split('T')[0]}.json`;
         link.click();
 
         URL.revokeObjectURL(url);
@@ -350,8 +348,9 @@ async function importData() {
             const text = await file.text();
             const parsed = JSON.parse(text);
 
-            // 구버전 백업(전체 storage 덤프)과 새 포맷 모두 받아준다.
-            const incoming = parsed && parsed.__tabvault_backup__ ? parsed.data : parsed;
+            // TabVault 시절 백업과 Safekeep 포맷을 모두 받아 이름 변경 전 데이터를 보존한다.
+            const isBackup = parsed?.__safekeep_backup__ || parsed?.__tabvault_backup__;
+            const incoming = isBackup ? parsed.data : parsed;
 
             if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) {
                 showStatusInElement('dataManagementStatus', i18n.getMessage('invalidFileFormat'), 'error');
@@ -492,9 +491,14 @@ function setupEventListeners() {
 // GitHub Token 저장
 async function saveGitHubToken() {
     const token = document.getElementById('githubToken').value.trim();
+    const encryptionKey = document.getElementById('encryptionKey').value.trim();
     
     if (!token) {
         showStatusInElement('githubTokenStatus', i18n.getMessage('enterGitHubToken'), 'error');
+        return;
+    }
+    if (encryptionKey.length < 12) {
+        showStatusInElement('githubTokenStatus', i18n.getMessage('syncPassphraseRequired'), 'error');
         return;
     }
     
@@ -505,8 +509,29 @@ async function saveGitHubToken() {
     }
     
     try {
-        await chrome.storage.local.set({ githubToken: token });
-        showStatusInElement('githubTokenStatus', i18n.getMessage('githubTokenSaved'), 'success');
+        const response = await fetch('https://api.github.com/user', {
+            headers: {
+                'Authorization': `token ${token}`,
+                'Accept': 'application/vnd.github.v3+json'
+            }
+        });
+        if (!response.ok) {
+            showStatusInElement(
+                'githubTokenStatus',
+                i18n.getMessage(response.status === 401 ? 'githubTokenInvalid' : 'githubConnectionFailed', [response.status.toString(), response.statusText]),
+                'error'
+            );
+            return;
+        }
+
+        await chrome.storage.local.set({ githubToken: token, encryptionKey });
+        await chrome.storage.local.remove('syncError');
+        const syncError = await refreshSyncError();
+        showStatusInElement(
+            'githubTokenStatus',
+            i18n.getMessage(syncError || 'githubTokenSaved'),
+            syncError ? 'error' : 'success'
+        );
         
         // 토큰 저장 후 GitHub 상태 새로고침
         setTimeout(async () => {
@@ -544,11 +569,7 @@ async function testGitHubToken() {
             const userName = user.name || i18n.getMessage('noName');
             showStatusInElement('githubTokenStatus', i18n.getMessage('githubConnectionSuccess', [user.login, userName]), 'success');
             
-            // 연결 성공 시 토큰 저장 및 상태 새로고침
-            await chrome.storage.local.set({ githubToken: token });
-            setTimeout(async () => {
-                await loadAccountInfo();
-            }, 500);
+            // 연결 테스트는 자격 증명을 저장하지 않는다. 동기화 암호와 함께 저장 버튼을 눌러야 활성화된다.
             
         } else if (response.status === 401) {
             showStatusInElement('githubTokenStatus', i18n.getMessage('githubTokenInvalid'), 'error');
@@ -570,14 +591,19 @@ async function saveEncryptionKey() {
         return;
     }
     
-    if (encryptionKey.length < 8) {
+    if (encryptionKey.length < 12) {
         showStatusInElement('encryptionKeyStatus', i18n.getMessage('encryptionKeyTooShort'), 'error');
         return;
     }
     
     try {
-        await chrome.storage.local.set({ encryptionKey: encryptionKey });
-        showStatusInElement('encryptionKeyStatus', i18n.getMessage('encryptionKeySaved'), 'success');
+        await chrome.storage.local.set({ encryptionKey });
+        const syncError = await refreshSyncError();
+        showStatusInElement(
+            'encryptionKeyStatus',
+            i18n.getMessage(syncError || 'encryptionKeySaved'),
+            syncError ? 'error' : 'success'
+        );
         
         // 암호화 키 저장 후 GitHub 상태 새로고침
         setTimeout(async () => {
@@ -592,12 +618,17 @@ async function saveEncryptionKey() {
 
 // 암호화 키 재설정
 async function resetEncryptionKey() {
+    const { githubToken } = await chrome.storage.local.get('githubToken');
+    if (githubToken) {
+        showStatusInElement('encryptionKeyStatus', i18n.getMessage('disconnectBeforeRemovingPassphrase'), 'error');
+        return;
+    }
     if (!confirm(i18n.getMessage('confirmResetEncryptionKey'))) {
         return;
     }
     
     try {
-        await chrome.storage.local.remove('encryptionKey');
+        await chrome.storage.local.remove(['encryptionKey', 'syncError']);
         document.getElementById('encryptionKey').value = '';
         
         showStatusInElement('encryptionKeyStatus', i18n.getMessage('encryptionKeyReset'), 'success');

@@ -1,9 +1,9 @@
 {
   "appName": {
-    "message": "TabVault - 보안 탭 관리자"
+    "message": "Safekeep: 암호화 탭 및 세션 관리자"
   },
   "appDescription": {
-    "message": "브라우저 세션을 자동으로 저장하고 복원하며 크로스 디바이스 동기화를 제공합니다. GitHub Gist 동기화로 안전하고 암호화된 저장소를 제공합니다."
+    "message": "탭을 저장하고 복원하며, 사용자의 비공개 GitHub Gist로 암호화하여 기기 간 동기화합니다."
   },
   "subtitle": {
     "message": "탭 복원기"
@@ -117,7 +117,7 @@
     "message": "GitHub Personal Access Token 설정"
   },
   "githubTokenDescription": {
-    "message": "다른 컴퓨터에서도 탭을 복원하려면 GitHub Gist를 설정하세요."
+    "message": "다른 컴퓨터에서도 탭을 복원하려면 각 기기에 GitHub 토큰과 동일한 동기화 암호를 입력하세요."
   },
   "tokenCreationSteps": {
     "message": "Token 생성 방법:"
@@ -162,13 +162,52 @@
     "message": "암호화 방식:"
   },
   "customEncryptionKey": {
-    "message": "사용자 정의 암호화 키 (선택사항):"
+    "message": "동기화 암호:"
   },
   "saveEncryptionKey": {
-    "message": "암호화 키 저장"
+    "message": "동기화 암호 저장"
   },
   "resetToDefault": {
-    "message": "기본값으로 재설정"
+    "message": "암호 제거"
+  },
+  "aesEncryption": {
+    "message": "AES-GCM 256비트 암호화"
+  },
+  "pbkdf2Encryption": {
+    "message": "PBKDF2-SHA-256으로 동기화 암호에서 암호화 키를 생성합니다"
+  },
+  "samePassphraseEveryDevice": {
+    "message": "모든 기기에 동일한 암호를 입력해야 합니다"
+  },
+  "passphraseNeverUploaded": {
+    "message": "동기화 암호는 이 브라우저 밖으로 전송되지 않습니다"
+  },
+  "syncPassphraseWarning": {
+    "message": "이 암호를 잊거나 변경하면 기존 동기화 세션을 복호화할 수 없습니다."
+  },
+  "syncPassphrasePlaceholder": {
+    "message": "12자 이상 입력"
+  },
+  "syncPassphraseHelp": {
+    "message": "GitHub 동기화에 필요합니다. 모든 기기에 같은 암호를 입력하세요. 32자 이상을 권장합니다."
+  },
+  "passphraseStorage": {
+    "message": "동기화 암호 저장 위치"
+  },
+  "passphraseStoredLocally": {
+    "message": "이 브라우저의 확장 프로그램 로컬 저장소에만 보관됩니다"
+  },
+  "passphraseNotSynced": {
+    "message": "GitHub에 업로드되거나 Chrome으로 동기화되지 않습니다"
+  },
+  "passphraseBackup": {
+    "message": "새 기기에서 사용할 수 있도록 안전한 곳에 직접 백업하세요"
+  },
+  "tokenStorageDisclosure": {
+    "message": "GitHub 토큰: Chrome 확장 프로그램 로컬 저장소"
+  },
+  "passphraseStorageDisclosure": {
+    "message": "동기화 암호: Chrome 확장 프로그램 로컬 저장소"
   },
   "saveSettings": {
     "message": "설정 저장"
@@ -195,7 +234,7 @@
     "message": "자동 저장 상태 확인 중 오류가 발생했습니다"
   },
   "customKey": {
-    "message": "사용자 정의 키"
+    "message": "동기화 암호 설정됨"
   },
   "tokenError": {
     "message": "토큰 오류"
@@ -354,25 +393,34 @@
     "message": "설정 저장 중 오류가 발생했습니다."
   },
   "enterEncryptionKey": {
-    "message": "암호화 키를 입력해주세요."
+    "message": "동기화 암호를 입력하세요."
   },
   "encryptionKeyTooShort": {
-    "message": "암호화 키는 최소 8자 이상이어야 합니다."
+    "message": "동기화 암호는 12자 이상이어야 합니다."
   },
   "encryptionKeySaved": {
-    "message": "암호화 키가 성공적으로 저장되었습니다."
+    "message": "동기화 암호를 저장했습니다."
   },
   "encryptionKeySaveError": {
-    "message": "암호화 키 저장 중 오류가 발생했습니다."
+    "message": "동기화 암호를 저장하지 못했습니다."
   },
   "encryptionKeyReset": {
-    "message": "암호화 키가 기본값으로 재설정되었습니다."
+    "message": "동기화 암호를 제거했습니다."
   },
   "encryptionKeyResetError": {
-    "message": "암호화 키 재설정 중 오류가 발생했습니다."
+    "message": "동기화 암호를 제거하지 못했습니다."
   },
   "confirmResetEncryptionKey": {
-    "message": "암호화 키를 기본값(GitHub Token)으로 재설정하시겠습니까?\n\n주의: 기존 암호화된 데이터는 복호화할 수 없게 됩니다."
+    "message": "이 브라우저에서 동기화 암호를 제거하시겠습니까?"
+  },
+  "syncPassphraseRequired": {
+    "message": "GitHub 동기화를 켜기 전에 12자 이상의 동기화 암호를 입력하세요."
+  },
+  "syncPassphraseMismatch": {
+    "message": "이 암호로 기존 Gist를 복호화할 수 없습니다. 다른 기기에서 사용한 암호를 입력하세요."
+  },
+  "disconnectBeforeRemovingPassphrase": {
+    "message": "동기화 암호를 제거하려면 먼저 GitHub 연결을 해제하세요."
   },
   "noName": {
     "message": "이름 없음"
@@ -436,7 +484,7 @@
     "message": "데이터 내보내기"
   },
   "gistAutoSaveActive": {
-    "message": "이제 탭이 GitHub Gist에 암호화되어 자동으로 저장됩니다"
+    "message": "암호화된 GitHub Gist 동기화가 설정되었습니다"
   },
   "githubDisconnectError": {
     "message": "연결 해제 중 오류가 발생했습니다"

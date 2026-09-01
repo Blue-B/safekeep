@@ -1,179 +1,119 @@
-# TabVault - Chrome 확장 프로그램
+# Safekeep: 암호화 탭 및 세션 관리자
 
-[English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [中文](README.zh.md)
+[English](README.md) | [한국어](README.ko.md)
 
-[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-v2.0.0-blue?logo=google-chrome)](https://chrome.google.com/webstore)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Chrome Extension Manifest](https://img.shields.io/badge/Manifest-v3-green.svg)](https://developer.chrome.com/docs/extensions/mv3/)
-[![GitHub](https://img.shields.io/badge/GitHub-Open%20Source-lightgrey?logo=github)](https://github.com)
-[![Security](https://img.shields.io/badge/Security-AES--256%20Encrypted-brightgreen.svg)](https://en.wikipedia.org/wiki/Advanced_Encryption_Standard)
-[![Sync](https://img.shields.io/badge/Sync-GitHub%20Gist-orange.svg)](https://gist.github.com)
-[![Auto-Save](https://img.shields.io/badge/Auto--Save-1--60%20min-blue.svg)](https://developer.chrome.com/docs/extensions/)
+[![Chrome 웹스토어](https://img.shields.io/badge/Chrome%20Web%20Store-설치-blue?logo=google-chrome)](https://chromewebstore.google.com/detail/idilkfhikhppjciebljbfeejidkfalmd)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Manifest V3](https://img.shields.io/badge/Manifest-v3-green.svg)](https://developer.chrome.com/docs/extensions/mv3/)
+[![GitHub](https://img.shields.io/badge/GitHub-Open%20Source-lightgrey?logo=github)](https://github.com/Blue-B/safekeep)
 
-브라우저 세션을 자동으로 저장하고 복원하는 강력한 Chrome 확장 프로그램으로, 크로스 디바이스 동기화를 지원합니다. 현대적인 웹 기술로 구축되었으며 원활한 사용자 경험을 위해 설계되었습니다.
+Safekeep은 열려 있는 브라우저 창과 탭을 저장하고 나중에 복원합니다. 계정 없이 로컬에서 사용할 수 있습니다. 기기 간 동기화를 켜면 암호화된 세션을 사용자가 소유한 비공개 GitHub Gist에 저장합니다. Safekeep이 운영하는 서버나 별도 계정은 없습니다.
 
-**TabVault** - 탭이 안전하게 저장되고 디바이스 간 동기화되는 곳. 이름은 "Tab"(브라우저 탭)과 "Vault"(안전한 저장소)를 결합한 것으로, 브라우징 세션을 안전하게 보관하고 어디서든 접근할 수 있도록 하는 우리의 약속을 나타냅니다.
+![Safekeep 화면](https://github.com/user-attachments/assets/c695baaa-0a59-4645-9909-84300b931ef8)
 
-## 개요
-![Frame](https://github.com/user-attachments/assets/3f858468-329b-4b1e-99e3-3b7050593650)
+## 기능
 
-TabVault는 설정 가능한 간격으로 브라우저 세션을 자동 저장하여 나중에 다른 디바이스에서 복원할 수 있게 해줍니다. 확장 프로그램은 엔드투엔드 암호화가 적용된 GitHub Gist를 사용하여 클라우드 동기화를 제공하며, 데이터의 개인정보 보호와 보안을 보장합니다.
+- 열려 있는 모든 창과 탭 저장
+- 전체 세션 또는 선택한 탭 복원
+- 창 구성, 탭 순서, 고정 상태 보존
+- 제목이나 URL로 저장된 탭 검색
+- 세션 단일 삭제와 일괄 삭제
+- 1분에서 60분 간격의 선택적 자동 저장
+- 설정 없이 사용하는 로컬 모드
+- 비공개 GitHub Gist를 이용한 암호화 동기화
+- Chrome, Chromium, Chromium 기반 Edge 지원
 
-**스마트 자동 저장**은 기본적으로 5분마다 브라우저 세션을 자동 저장하지만, 1분에서 60분까지 간격을 조정할 수 있습니다. **수동 저장**을 통해 한 번의 클릭이나 Ctrl+S 키보드 단축키로 현재 세션을 즉시 저장할 수 있습니다.
+Ctrl+S는 확장 프로그램 팝업이 열려 있을 때만 작동합니다. Chrome 탭 그룹과 탭 썸네일은 아직 저장하지 않습니다.
 
-**크로스 디바이스 동기화**는 GitHub Gist를 사용하여 디바이스 간에 세션을 원활하게 동기화합니다. 모든 데이터는 클라우드에 업로드되기 전에 암호화되며, 클라우드 동기화가 불가능할 때는 로컬 저장소로 자동 전환됩니다.
+## 구조
 
-## 주요 기능
-
-**세션 관리**: 특정 탭을 선택하거나 전체 세션을 복원할 수 있습니다. 확장 프로그램은 일괄 작업을 지원하여 여러 세션을 선택하여 배치 삭제나 관리가 가능합니다.
-
-**고급 필터링**: URL이나 제목으로 탭을 검색하고 필터링하여 대규모 세션 컬렉션에서 빠르게 원하는 것을 찾을 수 있습니다.
-
-**보안**: 모든 세션 데이터는 클라우드에 저장되기 전에 AES-256으로 암호화됩니다. 확장 프로그램은 클라우드 동기화가 불가능할 때 로컬 저장소로 완전 오프라인 작동합니다.
-
-**실시간 상태**: 라이브 동기화 상태 표시기, 세션 수, 저장소 사용량 모니터링과 즉시 피드백을 제공합니다.
-
-**키보드 단축키**: 수동 저장을 위한 Ctrl+S와 일반 작업을 위한 사용자 정의 핫키로 빠른 접근이 가능합니다.
-
-**세션 미리보기**: 복원 전에 탭 썸네일과 메타데이터가 포함된 저장된 세션의 상세 보기입니다.
-
-**스마트 정리**: 지능적인 세션 정리와 중복 감지로 저장소 제한을 자동 관리합니다.
-
-**크로스 브라우저 지원**: 최대 호환성을 위해 Chrome, Chromium, Edge(Chromium 기반)에서 작동합니다.
-
-## 아키텍처
-
-```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   팝업 UI       │    │   백그라운드     │    │   콘텐츠        │
-│                 │    │    스크립트      │    │   스크립트      │
-│ • 세션 목록     │◄──►│                 │◄──►│                 │
-│ • 설정          │    │ • 자동 저장     │    │ • 탭 정보       │
-│ • 동기화 상태   │    │ • 데이터 관리   │    │ • 페이지 접근   │
-│ • 일괄 작업     │    │ • 암호화        │    │ • 최소 영향     │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-         │                       │                       │
-         ▼                       ▼                       ▼
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│ Chrome 저장소   │    │ GitHub Gist     │    │ 로컬 저장소     │
-│                 │    │                 │    │                 │
-│ • 동기화 데이터 │    │ • 클라우드 동기화│    │ • 오프라인 모드 │
-│ • 설정          │    │ • 암호화        │    │ • 폴백          │
-│ • 세션 캐시     │    │ • 버전 관리     │    │ • 백업          │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
+```text
+팝업과 설정 화면
+        |
+        v
+Manifest V3 백그라운드 서비스 워커
+        |
+        +---- Chrome 확장 프로그램 로컬 저장소
+        |
+        +---- GitHub Gist API, 동기화를 켠 경우
 ```
 
-## 설치 방법
+요청 권한은 `tabs`, `storage`, `alarms`입니다. 호스트 권한은 `https://api.github.com/*`만 사용합니다. 방문한 웹페이지에 콘텐츠 스크립트를 삽입하지 않습니다.
 
-### Chrome 웹 스토어에서
-[Chrome Web store TabVault](https://chromewebstore.google.com/detail/tabvault-%EB%B3%B4%EC%95%88-%ED%83%AD-%EA%B4%80%EB%A6%AC%EC%9E%90/idilkfhikhppjciebljbfeejidkfalmd?authuser=0&hl=ko&pli=1)
-1. Chrome 웹 스토어 방문
-2. "TabVault" 검색
-3. "Chrome에 추가" 클릭
+## 설치
 
-### 수동 설치
-1. 확장 프로그램 파일 다운로드
-2. Chrome을 열고 `chrome://extensions/` 접속
-3. "개발자 모드" 활성화
-4. "압축해제된 확장 프로그램을 로드합니다" 클릭하고 확장 프로그램 폴더 선택
+[Chrome 웹스토어에서 Safekeep 설치](https://chromewebstore.google.com/detail/idilkfhikhppjciebljbfeejidkfalmd)
 
-## 시작하기
+직접 설치하려면 저장소를 내려받고 `chrome://extensions/`에서 개발자 모드를 켠 다음 압축해제된 확장 프로그램을 로드합니다.
 
-확장 프로그램을 설치한 후, 별도의 설정 없이 즉시 로컬 모드로 사용할 수 있습니다. 확장 프로그램은 오프라인으로 작동하며 세션을 로컬에 저장합니다. 크로스 디바이스 동기화를 위해서는 GitHub 동기화를 설정해야 하며, GitHub Personal Access Token을 설정하려면 다음 단계를 따르세요:
+## 로컬 모드
 
-### GitHub Personal Access Token 설정하기
+설정 없이 바로 사용할 수 있습니다. 세션은 현재 브라우저 프로필의 `chrome.storage.local`에 저장됩니다. 자동 저장은 사용자가 설정에서 켜기 전까지 비활성화됩니다.
 
-1. **GitHub 설정으로 이동**
-   - [GitHub.com](https://github.com)에 방문하여 계정에 로그인
-   - 우측 상단의 프로필 사진 클릭
-   - 드롭다운 메뉴에서 **Settings** 선택
+## GitHub Gist 동기화
 
-2. **개발자 설정 접근**
-   - 좌측 사이드바 하단으로 스크롤
-   - 맨 아래에 있는 **Developer settings** 클릭
+모든 기기에 다음 두 값을 입력해야 합니다.
 
-3. **Personal Access Token 생성**
-   - 좌측 사이드바에서 **Personal access tokens** 클릭
-   - **Tokens (classic)** 선택
-   - **Generate new token (classic)** 클릭
+1. `gist` 권한만 부여한 GitHub Personal Access Token
+2. 모든 기기에서 동일하게 사용할 12자 이상의 동기화 암호
 
-4. **토큰 설정**
-   - 토큰에 설명적인 이름 지정 (예: "TabVault 확장 프로그램")
-   - 필요에 따라 만료일 설정 (권장: 90일 또는 사용자 정의)
-   - **중요**: **gist** 권한만 체크 - 이것이 확장 프로그램에 필요한 전부입니다
-   - **Generate token** 클릭
+32자 이상의 무작위 암호를 비밀번호 관리자에서 생성하는 방식을 권장합니다.
 
-5. **토큰 복사 및 보안 유지**
-   - **생성된 토큰을 즉시 복사** - 다시 볼 수 없습니다
-   - 비밀번호 관리자나 안전한 위치에 안전하게 저장
-   - **이 토큰을 공개적으로 공유하지 마세요** - GitHub Gist에 대한 접근 권한을 제공합니다
+GitHub 설정의 Developer settings, Personal access tokens, Tokens (classic)에서 토큰을 만들고 `gist` 권한만 선택합니다. Safekeep 설정에서 토큰과 동기화 암호를 함께 저장합니다.
 
-6. **확장 프로그램 설정**
-   - 브라우저에서 TabVault 확장 프로그램 아이콘 클릭
-   - **설정** → **GitHub 설정**으로 이동
-   - GitHub Personal Access Token 붙여넣기
-   - **저장** 클릭하여 설정 완료
+두 번째 기기에서는 같은 GitHub 계정의 토큰과 같은 동기화 암호를 입력합니다. Safekeep이 기존 `tab-sessions.json` Gist를 찾아 브라우저 안에서 복호화합니다.
 
-**⚠️ 보안 경고**: GitHub Personal Access Token을 안전하게 보관하고 공개적으로 공유하지 마세요. 토큰을 실수로 노출한 경우, 즉시 GitHub 설정에서 토큰을 취소하고 새 토큰을 생성하세요.
+동기화 암호를 잃으면 저장된 세션을 복호화할 수 없습니다. 토큰이 노출되면 GitHub에서 즉시 폐기하고 새 토큰을 발급해야 합니다.
 
-### 확장 프로그램 사용하기
+## 암호화와 데이터 저장
 
-**로컬 모드 (기본값)**: 확장 프로그램은 설치 후 별도의 설정 없이 즉시 작동합니다. 자동저장은 기본적으로 비활성화되어 있습니다 - 원하는 경우 설정에서 활성화할 수 있습니다. 모든 세션은 디바이스에 로컬로 저장됩니다.
+새 클라우드 데이터는 AES-256-GCM으로 암호화합니다. PBKDF2-SHA-256, 무작위 salt, 310,000회 반복으로 동기화 암호에서 암호화 키를 생성합니다. 암호화와 복호화는 GitHub로 데이터를 보내기 전에 확장 프로그램 내부에서 처리합니다.
 
-**클라우드 동기화 모드**: GitHub 토큰을 설정한 후, 자동저장과 클라우드 동기화를 활성화할 수 있습니다. 설정에서 활성화하면 자동저장이 설정 가능한 간격(1-60분)으로 세션을 저장합니다.
+GitHub 토큰과 동기화 암호는 백그라운드 동기화를 위해 Chrome 확장 프로그램의 로컬 저장소에 보관합니다. 동기화 암호를 GitHub나 Safekeep 서버로 전송하지 않습니다. Chrome 확장 프로그램 저장소는 비밀번호 관리자가 아니므로 운영체제 계정과 브라우저 프로필을 보호해야 합니다.
 
-현재 세션을 수동으로 저장하려면 확장 프로그램 팝업에서 "지금 저장하기"를 클릭하거나 Ctrl+S를 누르면 됩니다. 모든 저장된 세션은 메인 인터페이스에 나타나며 한 번의 클릭으로 복원할 수 있습니다.
+기존 브라우저는 로컬에 남아 있는 이전 키로 구형 Gist를 읽을 수 있습니다. 새 기기를 추가하기 전에 기존 브라우저에서 동기화 암호를 설정하고 한 번 저장해야 합니다. 저장에 성공하면 현재 PBKDF2 형식으로 이전됩니다.
 
-## 설정
+## 제한 사항
 
-확장 프로그램은 클라우드 동기화를 위해 GitHub Gist를 사용하며, 각 사용자에게 세션 저장을 위한 전용 Gist를 제공합니다. 기본적으로 계정당 최대 20개 세션이 저장되지만 이는 설정 가능합니다.
-
-자동 저장 설정을 통해 1분에서 60분까지 간격을 설정할 수 있으며, 브라우저가 활성화될 때 트리거됩니다. 확장 프로그램은 저장소 제한을 자동으로 관리하고 오래된 세션을 정리합니다.
-
-보안 옵션에는 모든 클라우드 데이터에 대한 AES-256 암호화, 로컬 모드에서의 완전 오프라인 작동, 안전한 GitHub 토큰 저장이 포함됩니다.
-
-## 기술 세부사항
-
-확장 프로그램 아키텍처는 자동 저장과 데이터 관리를 처리하는 백그라운드 스크립트, 메인 사용자 인터페이스를 위한 팝업 인터페이스, 최소한의 영향과 페이지 주입이 없는 콘텐츠 스크립트로 구성됩니다. 저장소는 클라우드 동기화 기능이 있는 Chrome Storage API를 통해 처리됩니다.
-
-브라우저 호환성에는 Chrome 88+, Chromium 88+, Edge 88+ (Chromium 기반)가 포함됩니다.
+- 새 기기에서 기존 Gist를 찾을 때 최근에 갱신된 Gist 100개를 확인합니다.
+- 두 기기가 정확히 동시에 저장하면 마지막 원격 변경을 덮어쓸 수 있습니다.
+- `chrome://` 같은 브라우저 내부 URL은 복원할 수 없으며 건너뛴 개수를 표시합니다.
+- 탭 그룹, 썸네일, 전역 사용자 지정 단축키는 아직 지원하지 않습니다.
 
 ## 문제 해결
 
-자동 저장이 작동하지 않는 경우, 설정에서 활성화되어 있는지 확인하고, 브라우저 권한을 확인하고, Chrome DevTools에서 백그라운드 스크립트를 확인하세요.
+기존 Gist가 있는데 세션이 보이지 않으면 두 기기에 같은 동기화 암호를 입력했는지 확인합니다. 암호가 틀리면 복호화 오류를 표시하고 Gist를 덮어쓰지 않습니다.
 
-동기화 문제의 경우, GitHub 토큰이 유효한지 확인하고, 인터넷 연결을 확인하고, GitHub API 속도 제한을 검토하세요.
+자동 저장이 동작하지 않으면 설정에서 자동 저장과 간격을 확인합니다. Manifest V3 백그라운드 워커는 `chrome.alarms`를 사용합니다.
 
-세션이 나타나지 않는 경우, 확장 프로그램 팝업을 새로고침하고, DevTools에서 로컬 저장소를 확인하고, GitHub Gist 접근을 확인해보세요.
+토큰 연결에 실패하면 토큰이 유효하고 `gist` 권한이 있는지 확인합니다. 원격 연결이 실패해도 로컬 모드는 계속 사용할 수 있습니다.
 
 ## 개발
 
-소스에서 빌드하려면 저장소를 클론하고 압축해제된 확장 프로그램으로 로드하세요. 순수 JavaScript, HTML, CSS를 사용하므로 빌드 프로세스가 필요하지 않습니다.
+빌드 과정은 없습니다. 저장소를 압축해제된 확장 프로그램으로 로드합니다. 암호화 자체 검사는 다음 명령으로 실행합니다.
 
-기여를 환영합니다. 저장소를 포크하고, 기능 브랜치를 생성하고, 변경사항을 작성하고, 철저히 테스트하고, 풀 리퀘스트를 제출하세요.
+```bash
+node tests/crypto-selfcheck.cjs
+```
+
+버그는 [GitHub Issues](https://github.com/Blue-B/safekeep/issues)에 등록할 수 있습니다.
 
 ## 라이선스
 
-이 프로젝트는 MIT 라이선스 하에 제공됩니다. 자세한 내용은 [LICENSE](LICENSE) 파일을 참조하세요.
+[MIT](LICENSE)
 
-## 지원
+## 변경 내역
 
-GitHub Issues에서 버그를 신고하고, 커뮤니티 토론에 참여하고, 자세한 가이드는 위키를 확인하세요.
+### 미출시, v2.3.0
 
-## 변경 로그
+- 동일한 동기화 암호를 이용한 기기 간 PBKDF2 암호화 추가
+- 새 기기에서 기존 Gist 검색 추가
+- 동기화 암호 누락과 불일치 상태 표시
+- 이전 암호화 Gist 읽기 호환성 유지
+- 실제 기능과 권한에 맞게 문서 수정
 
-**v2.0.0 (현재)**
-- 현대적인 인터페이스로 완전한 UI 재설계
-- 일괄 작업이 있는 향상된 세션 관리
-- 개선된 GitHub Gist 통합
-- 클라우드 데이터 암호화 추가
-- 성능 최적화
+### v2.2.0
 
-**v1.0.0**
-- 기본 기능이 있는 초기 릴리스
-- 로컬 저장소 지원
-- 수동 저장/복원 기능
-
----
-
-**TabVault** - 브라우징 세션을 다시 잃지 마세요. 
+- Gist 쓰기 직렬화와 읽기 실패 시 데이터 보호 수정
+- `chrome.alarms` 기반 자동 저장 복구
+- 웹페이지가 지정한 탭 제목과 URL 이스케이프 처리

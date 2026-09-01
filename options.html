@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TabVault - Settings</title>
+    <title>Safekeep - Settings</title>
     <link rel="stylesheet" href="options.css">
 </head>
 <body>
     <div class="container">
         <header class="header">
-            <h1 data-i18n="appName">TabVault Settings</h1>
-            <p data-i18n="appDescription">Manage TabVault settings</p>
+            <h1 data-i18n="appName">Safekeep</h1>
+            <p data-i18n="appDescription">Manage Safekeep settings</p>
         </header>
 
         <!-- 언어 선택기 -->
@@ -62,7 +62,7 @@
                             <li>Log in to GitHub.com</li>
                             <li>Settings → Developer settings → Personal access tokens → Tokens (classic)</li>
                             <li>Click "Generate new token"</li>
-                            <li>Note: Enter "TabVault"</li>
+                            <li>Note: Enter "Safekeep"</li>
                             <li>Expiration: Select "No expiration"</li>
                             <li>Scopes: Check "gist"</li>
                             <li>Click "Generate token"</li>
@@ -118,23 +118,23 @@
                     <div style="margin: 16px 0;">
                         <strong data-i18n="encryptionMethod">Encryption Method:</strong>
                         <ul style="margin: 12px 0; padding-left: 24px; color: #64748b; line-height: 1.6;">
-                            <li>AES-GCM 256-bit encryption</li>
-                            <li>Default key: a random key generated on this device and kept in local storage</li>
-                            <li>Custom key setting available</li>
-                            <li>The key never leaves this browser, so the Gist content stays unreadable to others</li>
+                            <li data-i18n="aesEncryption">AES-GCM 256-bit encryption</li>
+                            <li data-i18n="pbkdf2Encryption">PBKDF2-SHA-256 derives the encryption key from your sync passphrase</li>
+                            <li data-i18n="samePassphraseEveryDevice">Use the same passphrase on every device</li>
+                            <li data-i18n="passphraseNeverUploaded">The passphrase never leaves this browser</li>
                         </ul>
                     </div>
                     
-                    <p style="margin-top: 16px; padding: 12px; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; color: #92400e;">
-                        <strong>Warning:</strong> Changing the encryption key will make existing data undecryptable.
+                    <p data-i18n="syncPassphraseWarning" style="margin-top: 16px; padding: 12px; background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; color: #92400e;">
+                        If you forget or change this passphrase, existing synced sessions cannot be decrypted.
                     </p>
                 </div>
                 
                 <div class="form-group">
-                    <label for="encryptionKey" data-i18n="customEncryptionKey">Custom Encryption Key (Optional):</label>
-                    <input type="password" id="encryptionKey" placeholder="Default: device-generated random key">
-                    <div class="input-help">
-                        Leave blank to use the automatically generated device key. <strong>32 characters or more</strong> recommended.
+                    <label for="encryptionKey" data-i18n="customEncryptionKey">Sync Passphrase:</label>
+                    <input type="password" id="encryptionKey" data-i18n="syncPassphrasePlaceholder" placeholder="At least 12 characters">
+                    <div class="input-help" data-i18n="syncPassphraseHelp">
+                        Required for GitHub sync. Enter the same passphrase on every device. 32 characters or more is recommended.
                     </div>
                 </div>
                 
@@ -142,16 +142,16 @@
                 <div id="encryptionKeyStatus" class="status" style="display: none; margin-bottom: 16px;"></div>
                 
                 <div class="button-group">
-                    <button id="saveEncryptionKey" class="btn btn-primary" data-i18n="saveEncryptionKey">Save Encryption Key</button>
-                    <button id="resetEncryptionKey" class="btn btn-secondary" data-i18n="resetToDefault">Reset to Default</button>
+                    <button id="saveEncryptionKey" class="btn btn-primary" data-i18n="saveEncryptionKey">Save Sync Passphrase</button>
+                    <button id="resetEncryptionKey" class="btn btn-secondary" data-i18n="resetToDefault">Remove Passphrase</button>
                 </div>
                 
                 <div class="save-location-info">
-                    <h4 data-i18n="storageLocation">Encryption Key Storage Location</h4>
+                    <h4 data-i18n="passphraseStorage">Sync Passphrase Storage</h4>
                     <ul>
-                        <li><strong data-i18n="localStorage">Local Storage:</strong> Chrome browser internal storage (chrome.storage.local)</li>
-                        <li><strong data-i18n="sync">Sync:</strong> Not synced with other devices (for security)</li>
-                        <li><strong>Backup:</strong> Manually backup the key to a safe location</li>
+                        <li data-i18n="passphraseStoredLocally">Stored only in this browser's local extension storage</li>
+                        <li data-i18n="passphraseNotSynced">Not uploaded to GitHub or synced by Chrome</li>
+                        <li data-i18n="passphraseBackup">Keep your own secure backup for new devices</li>
                     </ul>
                 </div>
             </section>
@@ -163,8 +163,8 @@
                 <h4 data-i18n="storageLocation">Settings Storage Location</h4>
                 <ul>
                     <li><strong data-i18n="autoSaveSettings">Auto Save Settings:</strong> Chrome browser internal storage</li>
-                    <li><strong>GitHub Token:</strong> Chrome browser internal storage (encrypted)</li>
-                    <li><strong>Encryption Key:</strong> Chrome browser internal storage (encrypted)</li>
+                    <li data-i18n="tokenStorageDisclosure">GitHub Token: Chrome extension local storage</li>
+                    <li data-i18n="passphraseStorageDisclosure">Sync Passphrase: Chrome extension local storage</li>
                     <li><strong>Tab Data:</strong> GitHub Gist (stored encrypted)</li>
                 </ul>
             </div>
