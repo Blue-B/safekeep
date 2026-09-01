@@ -9,7 +9,7 @@
 
 Safekeep은 열려 있는 브라우저 창과 탭을 저장하고 나중에 복원합니다. 계정 없이 로컬에서 사용할 수 있습니다. 기기 간 동기화를 켜면 암호화된 세션을 사용자가 소유한 비공개 GitHub Gist에 저장합니다. Safekeep이 운영하는 서버나 별도 계정은 없습니다.
 
-![Safekeep 화면](https://github.com/user-attachments/assets/c695baaa-0a59-4645-9909-84300b931ef8)
+![Safekeep 화면](docs/assets/safekeep-overview.png)
 
 ## 기능
 

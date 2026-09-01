@@ -7,6 +7,8 @@
 
 Safekeep は、開いているウィンドウとタブを保存し、後で復元する Chrome 拡張機能です。アカウント不要のローカルモードと、自分の非公開 GitHub Gist を使う暗号化同期に対応します。Safekeep 専用サーバーはありません。
 
+![Safekeep の画面](docs/assets/safekeep-overview.png)
+
 ## 主な機能
 
 - ウィンドウとタブの保存、検索、選択復元

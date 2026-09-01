@@ -11,7 +11,7 @@
 
 Safekeep saves open browser windows and tabs so you can restore them later. It works locally without an account. Optional cross-device sync stores encrypted session data in a private GitHub Gist owned by you. Safekeep has no application server and no Safekeep account.
 
-![Safekeep overview](https://github.com/user-attachments/assets/c695baaa-0a59-4645-9909-84300b931ef8)
+![Safekeep overview](docs/assets/safekeep-overview.png)
 
 ## Features
 

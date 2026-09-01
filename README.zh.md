@@ -7,6 +7,8 @@
 
 Safekeep 用于保存当前打开的窗口和标签页，并在以后恢复。你可以直接使用无需账号的本地模式，也可以把加密后的会话同步到自己拥有的私有 GitHub Gist。Safekeep 不运营专用服务器。
 
+![Safekeep 界面](docs/assets/safekeep-overview.png)
+
 ## 主要功能
 
 - 保存、搜索和选择性恢复窗口与标签页
