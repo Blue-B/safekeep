@@ -42,7 +42,7 @@ function replaceSafeHtml(element, html) {
 
 // 일반 함수에서 this는 전역 객체라 this.currentLocale은 항상 undefined였다.
 function formatDateTime(date) {
-    return date.toLocaleString(i18n.currentLocale === 'ko' ? 'ko-KR' : 'en-US');
+    return date.toLocaleString(i18n.currentLocale.replace('_', '-'));
 }
 
 // 여러 세션 선택 관련 상태

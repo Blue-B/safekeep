@@ -1,0 +1,557 @@
+{
+  "appName": {
+    "message": "Safekeep：标签页保存与会话管理（加密）"
+  },
+  "appDescription": {
+    "message": "将打开的标签页和窗口保存为会话，随时恢复。标签页备份可加密同步到你自己的私有 GitHub Gist。"
+  },
+  "subtitle": {
+    "message": "标签页恢复"
+  },
+  "checking": {
+    "message": "检查中..."
+  },
+  "settings": {
+    "message": "设置"
+  },
+  "logout": {
+    "message": "退出登录"
+  },
+  "currentStatus": {
+    "message": "当前状态"
+  },
+  "openTabs": {
+    "message": "打开的标签页"
+  },
+  "openWindows": {
+    "message": "打开的窗口"
+  },
+  "lastSaved": {
+    "message": "上次保存"
+  },
+  "none": {
+    "message": "无"
+  },
+  "manualSave": {
+    "message": "手动保存"
+  },
+  "saveAllOpenTabs": {
+    "message": "保存当前打开的所有标签页"
+  },
+  "saveNow": {
+    "message": "立即保存"
+  },
+  "checkAutoSave": {
+    "message": "检查自动保存"
+  },
+  "savedSessions": {
+    "message": "已保存的会话"
+  },
+  "selectAll": {
+    "message": "全选"
+  },
+  "deleteSelected": {
+    "message": "删除所选"
+  },
+  "deleteAll": {
+    "message": "全部删除"
+  },
+  "loading": {
+    "message": "加载中..."
+  },
+  "close": {
+    "message": "关闭"
+  },
+  "sessionDetails": {
+    "message": "会话详情"
+  },
+  "savedAt": {
+    "message": "保存时间"
+  },
+  "totalTabs": {
+    "message": "标签页总数"
+  },
+  "totalWindows": {
+    "message": "窗口总数"
+  },
+  "restoreSelected": {
+    "message": "恢复所选"
+  },
+  "restoreSession": {
+    "message": "恢复会话"
+  },
+  "deleteSession": {
+    "message": "删除会话"
+  },
+  "tabFiltering": {
+    "message": "标签页筛选"
+  },
+  "searchByUrlOrTitle": {
+    "message": "按网址或标题搜索..."
+  },
+  "processing": {
+    "message": "处理中..."
+  },
+  "autoSaveSettings": {
+    "message": "自动保存设置"
+  },
+  "autoSaveInterval": {
+    "message": "自动保存间隔："
+  },
+  "enableAutoSave": {
+    "message": "启用自动保存"
+  },
+  "minute": {
+    "message": "分钟"
+  },
+  "minutes": {
+    "message": "分钟"
+  },
+  "hour": {
+    "message": "小时"
+  },
+  "githubGistSettings": {
+    "message": "GitHub Gist 设置"
+  },
+  "githubTokenSetup": {
+    "message": "GitHub 个人访问令牌设置"
+  },
+  "githubTokenDescription": {
+    "message": "要在其他电脑上恢复标签页，请在每台设备上输入 GitHub 令牌和相同的同步口令。"
+  },
+  "tokenCreationSteps": {
+    "message": "创建令牌的步骤："
+  },
+  "githubToken": {
+    "message": "GitHub 个人访问令牌："
+  },
+  "saveToken": {
+    "message": "保存令牌"
+  },
+  "testConnection": {
+    "message": "测试连接"
+  },
+  "storageLocation": {
+    "message": "存储位置"
+  },
+  "localStorage": {
+    "message": "本地存储"
+  },
+  "sync": {
+    "message": "同步"
+  },
+  "encryption": {
+    "message": "加密"
+  },
+  "githubGistStatus": {
+    "message": "GitHub Gist 状态"
+  },
+  "checkingConnection": {
+    "message": "正在检查 GitHub Gist 连接..."
+  },
+  "encryptionSettings": {
+    "message": "加密设置"
+  },
+  "dataEncryption": {
+    "message": "数据加密"
+  },
+  "encryptionDescription": {
+    "message": "存储在 GitHub Gist 中的数据会自动加密。"
+  },
+  "encryptionMethod": {
+    "message": "加密方式："
+  },
+  "customEncryptionKey": {
+    "message": "同步口令："
+  },
+  "saveEncryptionKey": {
+    "message": "保存同步口令"
+  },
+  "resetToDefault": {
+    "message": "移除口令"
+  },
+  "aesEncryption": {
+    "message": "AES-GCM 256 位加密"
+  },
+  "pbkdf2Encryption": {
+    "message": "使用 PBKDF2-SHA-256 从同步口令派生加密密钥"
+  },
+  "samePassphraseEveryDevice": {
+    "message": "请在每台设备上使用相同的口令"
+  },
+  "passphraseNeverUploaded": {
+    "message": "口令不会离开此浏览器"
+  },
+  "syncPassphraseWarning": {
+    "message": "如果忘记或更改此口令，已同步的会话将无法解密。"
+  },
+  "syncPassphrasePlaceholder": {
+    "message": "至少 12 个字符"
+  },
+  "syncPassphraseHelp": {
+    "message": "GitHub 同步必需。请在每台设备上输入相同的口令，建议 32 个字符以上。"
+  },
+  "passphraseStorage": {
+    "message": "同步口令的存储"
+  },
+  "passphraseStoredLocally": {
+    "message": "仅保存在此浏览器的扩展本地存储中"
+  },
+  "passphraseNotSynced": {
+    "message": "不会上传到 GitHub，也不会通过 Chrome 同步"
+  },
+  "passphraseBackup": {
+    "message": "请自行安全备份，以便在新设备上使用"
+  },
+  "tokenStorageDisclosure": {
+    "message": "GitHub 令牌：Chrome 扩展本地存储"
+  },
+  "passphraseStorageDisclosure": {
+    "message": "同步口令：Chrome 扩展本地存储"
+  },
+  "saveSettings": {
+    "message": "保存设置"
+  },
+  "language": {
+    "message": "语言"
+  },
+  "english": {
+    "message": "English"
+  },
+  "korean": {
+    "message": "한국어"
+  },
+  "initializationError": {
+    "message": "发生初始化错误"
+  },
+  "autoSaveEnabled": {
+    "message": "自动保存已启用（间隔 $1 分钟）- 已重启"
+  },
+  "autoSaveDisabled": {
+    "message": "自动保存已关闭"
+  },
+  "autoSaveCheckError": {
+    "message": "检查自动保存状态时出错"
+  },
+  "customKey": {
+    "message": "已设置同步口令"
+  },
+  "tokenError": {
+    "message": "令牌错误"
+  },
+  "reconfigure": {
+    "message": "重新配置"
+  },
+  "localMode": {
+    "message": "本地模式"
+  },
+  "githubSetup": {
+    "message": "GitHub 设置"
+  },
+  "connectionError": {
+    "message": "连接错误"
+  },
+  "localUser": {
+    "message": "本地用户"
+  },
+  "githubGistUser": {
+    "message": "GitHub Gist 用户"
+  },
+  "syncEnabled": {
+    "message": "同步已启用"
+  },
+  "userInfoError": {
+    "message": "获取用户信息时出错"
+  },
+  "syncStatusUnavailable": {
+    "message": "无法获取同步状态"
+  },
+  "githubGistSync": {
+    "message": "GitHub Gist 同步"
+  },
+  "settingsPageOpened": {
+    "message": "已打开 GitHub Gist 设置页。请设置个人访问令牌。"
+  },
+  "settingsPageError": {
+    "message": "无法打开设置页"
+  },
+  "localModeSwitchError": {
+    "message": "切换到本地模式时出错"
+  },
+  "githubDisconnected": {
+    "message": "已断开 GitHub Gist 连接，正在使用本地模式。"
+  },
+  "logoutError": {
+    "message": "退出登录时出错"
+  },
+  "noSavedSessions": {
+    "message": "没有已保存的会话"
+  },
+  "saveTabsPrompt": {
+    "message": "打开一些标签页，然后点击“立即保存”试试！"
+  },
+  "restore": {
+    "message": "恢复"
+  },
+  "delete": {
+    "message": "删除"
+  },
+  "sessionRestored": {
+    "message": "会话已恢复！"
+  },
+  "sessionDeleted": {
+    "message": "会话已删除！"
+  },
+  "sessionRestoreError": {
+    "message": "恢复会话时出错"
+  },
+  "sessionDeleteError": {
+    "message": "删除会话时出错"
+  },
+  "confirmDeleteAll": {
+    "message": "确定要删除所有会话吗？"
+  },
+  "confirmDeleteSelected": {
+    "message": "确定要删除所选会话吗？"
+  },
+  "allSessionsDeleted": {
+    "message": "已删除所有会话！"
+  },
+  "selectedSessionsDeleted": {
+    "message": "已删除所选会话！"
+  },
+  "noSessionsSelected": {
+    "message": "未选择会话"
+  },
+  "localModeMessage": {
+    "message": "正在使用本地模式，不会与其他电脑同步。"
+  },
+  "noTabsSelected": {
+    "message": "未选择标签页"
+  },
+  "tabsRestored": {
+    "message": "已恢复 $1 个标签页！"
+  },
+  "tabsSaved": {
+    "message": "标签页已保存！"
+  },
+  "tabsSaveError": {
+    "message": "保存标签页失败"
+  },
+  "tabsSaveProcessingError": {
+    "message": "保存标签页时出错"
+  },
+  "justNow": {
+    "message": "刚刚"
+  },
+  "minutesAgo": {
+    "message": "$1 分钟前"
+  },
+  "hoursAgo": {
+    "message": "$1 小时前"
+  },
+  "daysAgo": {
+    "message": "$1 天前"
+  },
+  "enterGitHubToken": {
+    "message": "请输入 GitHub 个人访问令牌。"
+  },
+  "invalidGitHubTokenFormat": {
+    "message": "GitHub 个人访问令牌格式无效。（必须以 ghp_ 开头）"
+  },
+  "githubTokenSaved": {
+    "message": "GitHub 令牌已保存。"
+  },
+  "githubTokenSaveError": {
+    "message": "保存令牌时出错。"
+  },
+  "testingGitHubConnection": {
+    "message": "正在测试 GitHub 连接..."
+  },
+  "githubConnectionSuccess": {
+    "message": "GitHub 连接成功！用户：$1 ($2)"
+  },
+  "githubTokenInvalid": {
+    "message": "GitHub 令牌无效，请检查令牌。"
+  },
+  "githubConnectionFailed": {
+    "message": "GitHub 连接失败：$1 $2"
+  },
+  "githubConnectionTestError": {
+    "message": "测试 GitHub 连接时出错。"
+  },
+  "settingsSaved": {
+    "message": "设置已保存！"
+  },
+  "autoSaveEnabledMessage": {
+    "message": "已启用自动保存，间隔 $1 分钟。"
+  },
+  "autoSaveDisabledMessage": {
+    "message": "自动保存已关闭，请使用“立即保存”按钮手动保存。"
+  },
+  "settingsSaveError": {
+    "message": "保存设置时出错。"
+  },
+  "enterEncryptionKey": {
+    "message": "请输入同步口令。"
+  },
+  "encryptionKeyTooShort": {
+    "message": "同步口令至少需要 12 个字符。"
+  },
+  "encryptionKeySaved": {
+    "message": "同步口令已保存。"
+  },
+  "encryptionKeySaveError": {
+    "message": "无法保存同步口令。"
+  },
+  "encryptionKeyReset": {
+    "message": "同步口令已移除。"
+  },
+  "encryptionKeyResetError": {
+    "message": "无法移除同步口令。"
+  },
+  "confirmResetEncryptionKey": {
+    "message": "要从此浏览器中移除同步口令吗？"
+  },
+  "syncPassphraseRequired": {
+    "message": "启用 GitHub 同步前，请输入至少 12 个字符的同步口令。"
+  },
+  "syncPassphraseMismatch": {
+    "message": "此口令无法解密现有的 Gist。请输入在另一台设备上使用的口令。"
+  },
+  "disconnectBeforeRemovingPassphrase": {
+    "message": "移除同步口令前，请先断开 GitHub。"
+  },
+  "noName": {
+    "message": "无名称"
+  },
+  "allDataDeleted": {
+    "message": "已删除所有数据"
+  },
+  "clearAllData": {
+    "message": "删除所有数据"
+  },
+  "confirmClearAllData": {
+    "message": "删除所有数据？此操作无法撤销。"
+  },
+  "confirmDeleteSession": {
+    "message": "删除此会话？"
+  },
+  "confirmImport": {
+    "message": "导入将替换当前的会话和设置。是否继续？"
+  },
+  "confirmResetSettings": {
+    "message": "将所有设置恢复为默认值？"
+  },
+  "createNewToken": {
+    "message": "请创建新令牌并重新设置"
+  },
+  "dataDeleteError": {
+    "message": "删除数据失败"
+  },
+  "dataExportError": {
+    "message": "导出数据失败"
+  },
+  "dataExported": {
+    "message": "数据导出成功"
+  },
+  "dataImported": {
+    "message": "数据导入成功"
+  },
+  "dataManagement": {
+    "message": "数据管理"
+  },
+  "dataManagementDescription": {
+    "message": "备份会话和设置，或从文件恢复。"
+  },
+  "deleteWithCount": {
+    "message": "删除 ($1)"
+  },
+  "deselectAll": {
+    "message": "取消全选"
+  },
+  "deviceKey": {
+    "message": "设备密钥"
+  },
+  "disconnect": {
+    "message": "断开连接"
+  },
+  "encryptionLabel": {
+    "message": "加密"
+  },
+  "exportData": {
+    "message": "导出数据"
+  },
+  "gistAutoSaveActive": {
+    "message": "已配置加密的 GitHub Gist 同步"
+  },
+  "githubDisconnectError": {
+    "message": "断开连接时出错"
+  },
+  "githubGistConnected": {
+    "message": "已连接 GitHub Gist"
+  },
+  "importData": {
+    "message": "导入数据"
+  },
+  "importOverwriteWarning": {
+    "message": "导入将替换当前的会话和设置。"
+  },
+  "invalidAutoSaveInterval": {
+    "message": "自动保存间隔请设置为 1 到 60 分钟。"
+  },
+  "invalidFileFormat": {
+    "message": "文件格式无效"
+  },
+  "maxSessions": {
+    "message": "最多保存的会话数："
+  },
+  "noSessionsToDelete": {
+    "message": "没有可删除的会话"
+  },
+  "noTabsInSession": {
+    "message": "未保存标签页信息"
+  },
+  "noTitle": {
+    "message": "无标题"
+  },
+  "noUrl": {
+    "message": "无网址"
+  },
+  "pinnedTab": {
+    "message": "[已固定]"
+  },
+  "resetSettings": {
+    "message": "重置设置"
+  },
+  "saving": {
+    "message": "保存中..."
+  },
+  "sessionRestoredWithSkipped": {
+    "message": "已恢复 $1 个标签页，跳过 $2 个（无法重新打开）"
+  },
+  "sessionSummary": {
+    "message": "$1 个标签页（$2 个窗口）"
+  },
+  "sessionsDeletedCount": {
+    "message": "已删除 $1 个会话"
+  },
+  "sessionsLoadError": {
+    "message": "无法加载会话列表"
+  },
+  "settingsReset": {
+    "message": "设置已恢复为默认值"
+  },
+  "settingsResetError": {
+    "message": "重置设置失败"
+  },
+  "tabListRenderError": {
+    "message": "显示标签页列表时出错。"
+  },
+  "viewDetail": {
+    "message": "详情"
+  },
+  "warning": {
+    "message": "注意："
+  }
+}

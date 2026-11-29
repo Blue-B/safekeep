@@ -1,0 +1,557 @@
+{
+  "appName": {
+    "message": "Safekeep: Guardar pestañas y sesiones (cifrado)"
+  },
+  "appDescription": {
+    "message": "Guarda todas las pestañas y ventanas abiertas como sesiones y restáuralas cuando quieras. Copia de seguridad con sincronización cifrada en tu Gist privado de GitHub."
+  },
+  "subtitle": {
+    "message": "Restaurar pestañas"
+  },
+  "checking": {
+    "message": "Comprobando..."
+  },
+  "settings": {
+    "message": "Ajustes"
+  },
+  "logout": {
+    "message": "Cerrar sesión"
+  },
+  "currentStatus": {
+    "message": "Estado actual"
+  },
+  "openTabs": {
+    "message": "Pestañas abiertas"
+  },
+  "openWindows": {
+    "message": "Ventanas abiertas"
+  },
+  "lastSaved": {
+    "message": "Último guardado"
+  },
+  "none": {
+    "message": "Ninguno"
+  },
+  "manualSave": {
+    "message": "Guardado manual"
+  },
+  "saveAllOpenTabs": {
+    "message": "Guardar todas las pestañas abiertas"
+  },
+  "saveNow": {
+    "message": "Guardar ahora"
+  },
+  "checkAutoSave": {
+    "message": "Comprobar guardado automático"
+  },
+  "savedSessions": {
+    "message": "Sesiones guardadas"
+  },
+  "selectAll": {
+    "message": "Seleccionar todo"
+  },
+  "deleteSelected": {
+    "message": "Eliminar seleccionadas"
+  },
+  "deleteAll": {
+    "message": "Eliminar todo"
+  },
+  "loading": {
+    "message": "Cargando..."
+  },
+  "close": {
+    "message": "Cerrar"
+  },
+  "sessionDetails": {
+    "message": "Detalles de la sesión"
+  },
+  "savedAt": {
+    "message": "Guardada el"
+  },
+  "totalTabs": {
+    "message": "Total de pestañas"
+  },
+  "totalWindows": {
+    "message": "Total de ventanas"
+  },
+  "restoreSelected": {
+    "message": "Restaurar seleccionadas"
+  },
+  "restoreSession": {
+    "message": "Restaurar sesión"
+  },
+  "deleteSession": {
+    "message": "Eliminar sesión"
+  },
+  "tabFiltering": {
+    "message": "Filtrar pestañas"
+  },
+  "searchByUrlOrTitle": {
+    "message": "Buscar por URL o título..."
+  },
+  "processing": {
+    "message": "Procesando..."
+  },
+  "autoSaveSettings": {
+    "message": "Ajustes de guardado automático"
+  },
+  "autoSaveInterval": {
+    "message": "Intervalo de guardado automático:"
+  },
+  "enableAutoSave": {
+    "message": "Activar guardado automático"
+  },
+  "minute": {
+    "message": "minuto"
+  },
+  "minutes": {
+    "message": "minutos"
+  },
+  "hour": {
+    "message": "hora"
+  },
+  "githubGistSettings": {
+    "message": "Ajustes de GitHub Gist"
+  },
+  "githubTokenSetup": {
+    "message": "Configurar token de acceso personal de GitHub"
+  },
+  "githubTokenDescription": {
+    "message": "Para restaurar las pestañas en otros equipos, introduce un token de GitHub y la misma frase de sincronización en cada dispositivo."
+  },
+  "tokenCreationSteps": {
+    "message": "Pasos para crear el token:"
+  },
+  "githubToken": {
+    "message": "Token de acceso personal de GitHub:"
+  },
+  "saveToken": {
+    "message": "Guardar token"
+  },
+  "testConnection": {
+    "message": "Probar conexión"
+  },
+  "storageLocation": {
+    "message": "Ubicación de almacenamiento"
+  },
+  "localStorage": {
+    "message": "Almacenamiento local"
+  },
+  "sync": {
+    "message": "Sincronización"
+  },
+  "encryption": {
+    "message": "Cifrado"
+  },
+  "githubGistStatus": {
+    "message": "Estado de GitHub Gist"
+  },
+  "checkingConnection": {
+    "message": "Comprobando la conexión con GitHub Gist..."
+  },
+  "encryptionSettings": {
+    "message": "Ajustes de cifrado"
+  },
+  "dataEncryption": {
+    "message": "Cifrado de datos"
+  },
+  "encryptionDescription": {
+    "message": "Los datos guardados en GitHub Gist se cifran automáticamente."
+  },
+  "encryptionMethod": {
+    "message": "Método de cifrado:"
+  },
+  "customEncryptionKey": {
+    "message": "Frase de sincronización:"
+  },
+  "saveEncryptionKey": {
+    "message": "Guardar frase de sincronización"
+  },
+  "resetToDefault": {
+    "message": "Quitar frase"
+  },
+  "aesEncryption": {
+    "message": "Cifrado AES-GCM de 256 bits"
+  },
+  "pbkdf2Encryption": {
+    "message": "PBKDF2-SHA-256 deriva la clave de cifrado a partir de tu frase de sincronización"
+  },
+  "samePassphraseEveryDevice": {
+    "message": "Usa la misma frase en todos los dispositivos"
+  },
+  "passphraseNeverUploaded": {
+    "message": "La frase nunca sale de este navegador"
+  },
+  "syncPassphraseWarning": {
+    "message": "Si olvidas o cambias esta frase, las sesiones ya sincronizadas no se podrán descifrar."
+  },
+  "syncPassphrasePlaceholder": {
+    "message": "Mínimo 12 caracteres"
+  },
+  "syncPassphraseHelp": {
+    "message": "Necesaria para la sincronización con GitHub. Introduce la misma frase en todos los dispositivos. Se recomiendan 32 caracteres o más."
+  },
+  "passphraseStorage": {
+    "message": "Almacenamiento de la frase de sincronización"
+  },
+  "passphraseStoredLocally": {
+    "message": "Se guarda solo en el almacenamiento local de la extensión en este navegador"
+  },
+  "passphraseNotSynced": {
+    "message": "No se sube a GitHub ni se sincroniza con Chrome"
+  },
+  "passphraseBackup": {
+    "message": "Guarda tu propia copia de seguridad para dispositivos nuevos"
+  },
+  "tokenStorageDisclosure": {
+    "message": "Token de GitHub: almacenamiento local de la extensión de Chrome"
+  },
+  "passphraseStorageDisclosure": {
+    "message": "Frase de sincronización: almacenamiento local de la extensión de Chrome"
+  },
+  "saveSettings": {
+    "message": "Guardar ajustes"
+  },
+  "language": {
+    "message": "Idioma"
+  },
+  "english": {
+    "message": "English"
+  },
+  "korean": {
+    "message": "한국어"
+  },
+  "initializationError": {
+    "message": "Se produjo un error de inicialización"
+  },
+  "autoSaveEnabled": {
+    "message": "Guardado automático activado (cada $1 minutos) - Reinicio completado"
+  },
+  "autoSaveDisabled": {
+    "message": "El guardado automático está desactivado"
+  },
+  "autoSaveCheckError": {
+    "message": "Error al comprobar el estado del guardado automático"
+  },
+  "customKey": {
+    "message": "Frase de sincronización configurada"
+  },
+  "tokenError": {
+    "message": "Error de token"
+  },
+  "reconfigure": {
+    "message": "Reconfigurar"
+  },
+  "localMode": {
+    "message": "Modo local"
+  },
+  "githubSetup": {
+    "message": "Configurar GitHub"
+  },
+  "connectionError": {
+    "message": "Error de conexión"
+  },
+  "localUser": {
+    "message": "Usuario local"
+  },
+  "githubGistUser": {
+    "message": "Usuario de GitHub Gist"
+  },
+  "syncEnabled": {
+    "message": "Sincronización activada"
+  },
+  "userInfoError": {
+    "message": "Error al obtener la información del usuario"
+  },
+  "syncStatusUnavailable": {
+    "message": "Estado de sincronización no disponible"
+  },
+  "githubGistSync": {
+    "message": "Sincronización con GitHub Gist"
+  },
+  "settingsPageOpened": {
+    "message": "Se abrió la página de ajustes de GitHub Gist. Configura el token de acceso personal."
+  },
+  "settingsPageError": {
+    "message": "No se puede abrir la página de ajustes"
+  },
+  "localModeSwitchError": {
+    "message": "Error al cambiar al modo local"
+  },
+  "githubDisconnected": {
+    "message": "Se desconectó GitHub Gist. Usando el modo local."
+  },
+  "logoutError": {
+    "message": "Error al cerrar sesión"
+  },
+  "noSavedSessions": {
+    "message": "No hay sesiones guardadas"
+  },
+  "saveTabsPrompt": {
+    "message": "¡Abre algunas pestañas y pulsa «Guardar ahora» para probar!"
+  },
+  "restore": {
+    "message": "Restaurar"
+  },
+  "delete": {
+    "message": "Eliminar"
+  },
+  "sessionRestored": {
+    "message": "¡Sesión restaurada correctamente!"
+  },
+  "sessionDeleted": {
+    "message": "¡Sesión eliminada correctamente!"
+  },
+  "sessionRestoreError": {
+    "message": "Error al restaurar la sesión"
+  },
+  "sessionDeleteError": {
+    "message": "Error al eliminar la sesión"
+  },
+  "confirmDeleteAll": {
+    "message": "¿Seguro que quieres eliminar todas las sesiones?"
+  },
+  "confirmDeleteSelected": {
+    "message": "¿Seguro que quieres eliminar las sesiones seleccionadas?"
+  },
+  "allSessionsDeleted": {
+    "message": "¡Todas las sesiones se eliminaron correctamente!"
+  },
+  "selectedSessionsDeleted": {
+    "message": "¡Las sesiones seleccionadas se eliminaron correctamente!"
+  },
+  "noSessionsSelected": {
+    "message": "No hay sesiones seleccionadas"
+  },
+  "localModeMessage": {
+    "message": "Usando el modo local. No se sincroniza con otros equipos."
+  },
+  "noTabsSelected": {
+    "message": "No hay pestañas seleccionadas"
+  },
+  "tabsRestored": {
+    "message": "¡$1 pestañas restauradas correctamente!"
+  },
+  "tabsSaved": {
+    "message": "¡Pestañas guardadas correctamente!"
+  },
+  "tabsSaveError": {
+    "message": "No se pudieron guardar las pestañas"
+  },
+  "tabsSaveProcessingError": {
+    "message": "Error al guardar las pestañas"
+  },
+  "justNow": {
+    "message": "Ahora mismo"
+  },
+  "minutesAgo": {
+    "message": "hace $1 minutos"
+  },
+  "hoursAgo": {
+    "message": "hace $1 horas"
+  },
+  "daysAgo": {
+    "message": "hace $1 días"
+  },
+  "enterGitHubToken": {
+    "message": "Introduce el token de acceso personal de GitHub."
+  },
+  "invalidGitHubTokenFormat": {
+    "message": "Formato de token de acceso personal de GitHub no válido. (Debe empezar por ghp_)"
+  },
+  "githubTokenSaved": {
+    "message": "Token de GitHub guardado correctamente."
+  },
+  "githubTokenSaveError": {
+    "message": "Error al guardar el token."
+  },
+  "testingGitHubConnection": {
+    "message": "Probando la conexión con GitHub..."
+  },
+  "githubConnectionSuccess": {
+    "message": "¡Conexión con GitHub correcta! Usuario: $1 ($2)"
+  },
+  "githubTokenInvalid": {
+    "message": "El token de GitHub no es válido. Compruébalo."
+  },
+  "githubConnectionFailed": {
+    "message": "Error de conexión con GitHub: $1 $2"
+  },
+  "githubConnectionTestError": {
+    "message": "Error al probar la conexión con GitHub."
+  },
+  "settingsSaved": {
+    "message": "¡Ajustes guardados correctamente!"
+  },
+  "autoSaveEnabledMessage": {
+    "message": "Guardado automático activado cada $1 minutos."
+  },
+  "autoSaveDisabledMessage": {
+    "message": "Guardado automático desactivado. Usa el botón «Guardar ahora» manualmente."
+  },
+  "settingsSaveError": {
+    "message": "Error al guardar los ajustes."
+  },
+  "enterEncryptionKey": {
+    "message": "Introduce una frase de sincronización."
+  },
+  "encryptionKeyTooShort": {
+    "message": "La frase de sincronización debe tener al menos 12 caracteres."
+  },
+  "encryptionKeySaved": {
+    "message": "Frase de sincronización guardada."
+  },
+  "encryptionKeySaveError": {
+    "message": "No se pudo guardar la frase de sincronización."
+  },
+  "encryptionKeyReset": {
+    "message": "Frase de sincronización eliminada."
+  },
+  "encryptionKeyResetError": {
+    "message": "No se pudo eliminar la frase de sincronización."
+  },
+  "confirmResetEncryptionKey": {
+    "message": "¿Eliminar la frase de sincronización de este navegador?"
+  },
+  "syncPassphraseRequired": {
+    "message": "Introduce una frase de sincronización de al menos 12 caracteres antes de activar la sincronización con GitHub."
+  },
+  "syncPassphraseMismatch": {
+    "message": "Esta frase no puede descifrar el Gist existente. Introduce la frase usada en el otro dispositivo."
+  },
+  "disconnectBeforeRemovingPassphrase": {
+    "message": "Desconecta GitHub antes de eliminar la frase de sincronización."
+  },
+  "noName": {
+    "message": "Sin nombre"
+  },
+  "allDataDeleted": {
+    "message": "Se eliminaron todos los datos"
+  },
+  "clearAllData": {
+    "message": "Eliminar todos los datos"
+  },
+  "confirmClearAllData": {
+    "message": "¿Eliminar todos los datos? Esta acción no se puede deshacer."
+  },
+  "confirmDeleteSession": {
+    "message": "¿Eliminar esta sesión?"
+  },
+  "confirmImport": {
+    "message": "Al importar se reemplazarán tus sesiones y ajustes actuales. ¿Continuar?"
+  },
+  "confirmResetSettings": {
+    "message": "¿Restablecer todos los ajustes a sus valores predeterminados?"
+  },
+  "createNewToken": {
+    "message": "Crea un token nuevo y configúralo de nuevo"
+  },
+  "dataDeleteError": {
+    "message": "No se pudieron eliminar los datos"
+  },
+  "dataExportError": {
+    "message": "No se pudieron exportar los datos"
+  },
+  "dataExported": {
+    "message": "Datos exportados correctamente"
+  },
+  "dataImported": {
+    "message": "Datos importados correctamente"
+  },
+  "dataManagement": {
+    "message": "Gestión de datos"
+  },
+  "dataManagementDescription": {
+    "message": "Haz una copia de seguridad de tus sesiones y ajustes, o restáuralos desde un archivo."
+  },
+  "deleteWithCount": {
+    "message": "Eliminar ($1)"
+  },
+  "deselectAll": {
+    "message": "Deseleccionar todo"
+  },
+  "deviceKey": {
+    "message": "Clave del dispositivo"
+  },
+  "disconnect": {
+    "message": "Desconectar"
+  },
+  "encryptionLabel": {
+    "message": "Cifrado"
+  },
+  "exportData": {
+    "message": "Exportar datos"
+  },
+  "gistAutoSaveActive": {
+    "message": "Sincronización cifrada con GitHub Gist configurada"
+  },
+  "githubDisconnectError": {
+    "message": "Error al desconectar"
+  },
+  "githubGistConnected": {
+    "message": "GitHub Gist conectado"
+  },
+  "importData": {
+    "message": "Importar datos"
+  },
+  "importOverwriteWarning": {
+    "message": "Al importar se reemplazarán tus sesiones y ajustes actuales."
+  },
+  "invalidAutoSaveInterval": {
+    "message": "Ajusta el intervalo de guardado automático entre 1 y 60 minutos."
+  },
+  "invalidFileFormat": {
+    "message": "Formato de archivo no válido"
+  },
+  "maxSessions": {
+    "message": "Máximo de sesiones guardadas:"
+  },
+  "noSessionsToDelete": {
+    "message": "No hay sesiones que eliminar"
+  },
+  "noTabsInSession": {
+    "message": "No hay información de pestañas guardada"
+  },
+  "noTitle": {
+    "message": "Sin título"
+  },
+  "noUrl": {
+    "message": "Sin URL"
+  },
+  "pinnedTab": {
+    "message": "[Fijada]"
+  },
+  "resetSettings": {
+    "message": "Restablecer ajustes"
+  },
+  "saving": {
+    "message": "Guardando..."
+  },
+  "sessionRestoredWithSkipped": {
+    "message": "$1 pestañas restauradas, $2 omitidas (no se pueden reabrir)"
+  },
+  "sessionSummary": {
+    "message": "$1 pestañas ($2 ventanas)"
+  },
+  "sessionsDeletedCount": {
+    "message": "$1 sesiones eliminadas"
+  },
+  "sessionsLoadError": {
+    "message": "No se pudo cargar la lista de sesiones"
+  },
+  "settingsReset": {
+    "message": "Ajustes restablecidos a sus valores predeterminados"
+  },
+  "settingsResetError": {
+    "message": "No se pudieron restablecer los ajustes"
+  },
+  "tabListRenderError": {
+    "message": "Ocurrió un error al mostrar la lista de pestañas."
+  },
+  "viewDetail": {
+    "message": "Detalles"
+  },
+  "warning": {
+    "message": "Aviso:"
+  }
+}

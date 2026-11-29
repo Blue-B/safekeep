@@ -1,9 +1,9 @@
 {
   "appName": {
-    "message": "Safekeep: Encrypted Tab & Session Manager"
+    "message": "Safekeep: Tab Saver & Session Manager (Encrypted)"
   },
   "appDescription": {
-    "message": "Save and restore tabs across devices with encrypted sync to your private GitHub Gist."
+    "message": "Save all open tabs and windows as sessions and restore them anytime. Tab backup with encrypted sync to your private GitHub Gist."
   },
   "subtitle": {
     "message": "Tab Restorer"

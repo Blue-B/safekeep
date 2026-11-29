@@ -1,0 +1,557 @@
+{
+  "appName": {
+    "message": "Safekeep: タブ保存とセッション管理 (暗号化)"
+  },
+  "appDescription": {
+    "message": "開いているタブとウィンドウをセッションとして保存し、いつでも復元できます。タブのバックアップを、自分の非公開 GitHub Gist に暗号化して同期します。"
+  },
+  "subtitle": {
+    "message": "タブ復元"
+  },
+  "checking": {
+    "message": "確認中..."
+  },
+  "settings": {
+    "message": "設定"
+  },
+  "logout": {
+    "message": "ログアウト"
+  },
+  "currentStatus": {
+    "message": "現在の状態"
+  },
+  "openTabs": {
+    "message": "開いているタブ"
+  },
+  "openWindows": {
+    "message": "開いているウィンドウ"
+  },
+  "lastSaved": {
+    "message": "最終保存"
+  },
+  "none": {
+    "message": "なし"
+  },
+  "manualSave": {
+    "message": "手動保存"
+  },
+  "saveAllOpenTabs": {
+    "message": "現在開いているすべてのタブを保存"
+  },
+  "saveNow": {
+    "message": "今すぐ保存"
+  },
+  "checkAutoSave": {
+    "message": "自動保存を確認"
+  },
+  "savedSessions": {
+    "message": "保存済みセッション"
+  },
+  "selectAll": {
+    "message": "すべて選択"
+  },
+  "deleteSelected": {
+    "message": "選択を削除"
+  },
+  "deleteAll": {
+    "message": "すべて削除"
+  },
+  "loading": {
+    "message": "読み込み中..."
+  },
+  "close": {
+    "message": "閉じる"
+  },
+  "sessionDetails": {
+    "message": "セッションの詳細"
+  },
+  "savedAt": {
+    "message": "保存日時"
+  },
+  "totalTabs": {
+    "message": "タブ合計"
+  },
+  "totalWindows": {
+    "message": "ウィンドウ合計"
+  },
+  "restoreSelected": {
+    "message": "選択を復元"
+  },
+  "restoreSession": {
+    "message": "セッションを復元"
+  },
+  "deleteSession": {
+    "message": "セッションを削除"
+  },
+  "tabFiltering": {
+    "message": "タブの絞り込み"
+  },
+  "searchByUrlOrTitle": {
+    "message": "URL またはタイトルで検索..."
+  },
+  "processing": {
+    "message": "処理中..."
+  },
+  "autoSaveSettings": {
+    "message": "自動保存の設定"
+  },
+  "autoSaveInterval": {
+    "message": "自動保存の間隔:"
+  },
+  "enableAutoSave": {
+    "message": "自動保存を有効にする"
+  },
+  "minute": {
+    "message": "分"
+  },
+  "minutes": {
+    "message": "分"
+  },
+  "hour": {
+    "message": "時間"
+  },
+  "githubGistSettings": {
+    "message": "GitHub Gist の設定"
+  },
+  "githubTokenSetup": {
+    "message": "GitHub パーソナルアクセストークンの設定"
+  },
+  "githubTokenDescription": {
+    "message": "他のパソコンでタブを復元するには、GitHub トークンと同じ同期パスフレーズをすべての端末に入力してください。"
+  },
+  "tokenCreationSteps": {
+    "message": "トークンの作成手順:"
+  },
+  "githubToken": {
+    "message": "GitHub パーソナルアクセストークン:"
+  },
+  "saveToken": {
+    "message": "トークンを保存"
+  },
+  "testConnection": {
+    "message": "接続テスト"
+  },
+  "storageLocation": {
+    "message": "保存先"
+  },
+  "localStorage": {
+    "message": "ローカル保存"
+  },
+  "sync": {
+    "message": "同期"
+  },
+  "encryption": {
+    "message": "暗号化"
+  },
+  "githubGistStatus": {
+    "message": "GitHub Gist の状態"
+  },
+  "checkingConnection": {
+    "message": "GitHub Gist の接続を確認中..."
+  },
+  "encryptionSettings": {
+    "message": "暗号化の設定"
+  },
+  "dataEncryption": {
+    "message": "データの暗号化"
+  },
+  "encryptionDescription": {
+    "message": "GitHub Gist に保存されるデータは自動的に暗号化されます。"
+  },
+  "encryptionMethod": {
+    "message": "暗号化方式:"
+  },
+  "customEncryptionKey": {
+    "message": "同期パスフレーズ:"
+  },
+  "saveEncryptionKey": {
+    "message": "同期パスフレーズを保存"
+  },
+  "resetToDefault": {
+    "message": "パスフレーズを削除"
+  },
+  "aesEncryption": {
+    "message": "AES-GCM 256 ビット暗号化"
+  },
+  "pbkdf2Encryption": {
+    "message": "PBKDF2-SHA-256 で同期パスフレーズから暗号鍵を生成します"
+  },
+  "samePassphraseEveryDevice": {
+    "message": "すべての端末で同じパスフレーズを使ってください"
+  },
+  "passphraseNeverUploaded": {
+    "message": "パスフレーズがこのブラウザの外に出ることはありません"
+  },
+  "syncPassphraseWarning": {
+    "message": "このパスフレーズを忘れたり変更したりすると、同期済みのセッションを復号できなくなります。"
+  },
+  "syncPassphrasePlaceholder": {
+    "message": "12 文字以上"
+  },
+  "syncPassphraseHelp": {
+    "message": "GitHub 同期に必要です。すべての端末で同じパスフレーズを入力してください。32 文字以上を推奨します。"
+  },
+  "passphraseStorage": {
+    "message": "同期パスフレーズの保存"
+  },
+  "passphraseStoredLocally": {
+    "message": "このブラウザの拡張機能ローカルストレージにのみ保存されます"
+  },
+  "passphraseNotSynced": {
+    "message": "GitHub にアップロードされず、Chrome の同期にも含まれません"
+  },
+  "passphraseBackup": {
+    "message": "新しい端末用に、自分で安全なバックアップを保管してください"
+  },
+  "tokenStorageDisclosure": {
+    "message": "GitHub トークン: Chrome 拡張機能のローカルストレージ"
+  },
+  "passphraseStorageDisclosure": {
+    "message": "同期パスフレーズ: Chrome 拡張機能のローカルストレージ"
+  },
+  "saveSettings": {
+    "message": "設定を保存"
+  },
+  "language": {
+    "message": "言語"
+  },
+  "english": {
+    "message": "English"
+  },
+  "korean": {
+    "message": "한국어"
+  },
+  "initializationError": {
+    "message": "初期化エラーが発生しました"
+  },
+  "autoSaveEnabled": {
+    "message": "自動保存が有効です ($1 分間隔) - 再起動完了"
+  },
+  "autoSaveDisabled": {
+    "message": "自動保存は無効です"
+  },
+  "autoSaveCheckError": {
+    "message": "自動保存の状態を確認中にエラーが発生しました"
+  },
+  "customKey": {
+    "message": "同期パスフレーズは設定済みです"
+  },
+  "tokenError": {
+    "message": "トークンエラー"
+  },
+  "reconfigure": {
+    "message": "再設定"
+  },
+  "localMode": {
+    "message": "ローカルモード"
+  },
+  "githubSetup": {
+    "message": "GitHub の設定"
+  },
+  "connectionError": {
+    "message": "接続エラー"
+  },
+  "localUser": {
+    "message": "ローカルユーザー"
+  },
+  "githubGistUser": {
+    "message": "GitHub Gist ユーザー"
+  },
+  "syncEnabled": {
+    "message": "同期は有効です"
+  },
+  "userInfoError": {
+    "message": "ユーザー情報の取得中にエラーが発生しました"
+  },
+  "syncStatusUnavailable": {
+    "message": "同期状態を取得できません"
+  },
+  "githubGistSync": {
+    "message": "GitHub Gist 同期"
+  },
+  "settingsPageOpened": {
+    "message": "GitHub Gist の設定ページを開きました。パーソナルアクセストークンを設定してください。"
+  },
+  "settingsPageError": {
+    "message": "設定ページを開けません"
+  },
+  "localModeSwitchError": {
+    "message": "ローカルモードへの切り替え中にエラーが発生しました"
+  },
+  "githubDisconnected": {
+    "message": "GitHub Gist との接続を解除しました。ローカルモードで動作します。"
+  },
+  "logoutError": {
+    "message": "ログアウト中にエラーが発生しました"
+  },
+  "noSavedSessions": {
+    "message": "保存済みセッションはありません"
+  },
+  "saveTabsPrompt": {
+    "message": "タブを開いて「今すぐ保存」を押してみましょう!"
+  },
+  "restore": {
+    "message": "復元"
+  },
+  "delete": {
+    "message": "削除"
+  },
+  "sessionRestored": {
+    "message": "セッションを復元しました!"
+  },
+  "sessionDeleted": {
+    "message": "セッションを削除しました!"
+  },
+  "sessionRestoreError": {
+    "message": "セッションの復元中にエラーが発生しました"
+  },
+  "sessionDeleteError": {
+    "message": "セッションの削除中にエラーが発生しました"
+  },
+  "confirmDeleteAll": {
+    "message": "すべてのセッションを削除してもよろしいですか?"
+  },
+  "confirmDeleteSelected": {
+    "message": "選択したセッションを削除してもよろしいですか?"
+  },
+  "allSessionsDeleted": {
+    "message": "すべてのセッションを削除しました!"
+  },
+  "selectedSessionsDeleted": {
+    "message": "選択したセッションを削除しました!"
+  },
+  "noSessionsSelected": {
+    "message": "セッションが選択されていません"
+  },
+  "localModeMessage": {
+    "message": "ローカルモードで動作中です。他のパソコンとは同期されません。"
+  },
+  "noTabsSelected": {
+    "message": "タブが選択されていません"
+  },
+  "tabsRestored": {
+    "message": "$1 個のタブを復元しました!"
+  },
+  "tabsSaved": {
+    "message": "タブを保存しました!"
+  },
+  "tabsSaveError": {
+    "message": "タブの保存に失敗しました"
+  },
+  "tabsSaveProcessingError": {
+    "message": "タブの保存中にエラーが発生しました"
+  },
+  "justNow": {
+    "message": "たった今"
+  },
+  "minutesAgo": {
+    "message": "$1 分前"
+  },
+  "hoursAgo": {
+    "message": "$1 時間前"
+  },
+  "daysAgo": {
+    "message": "$1 日前"
+  },
+  "enterGitHubToken": {
+    "message": "GitHub パーソナルアクセストークンを入力してください。"
+  },
+  "invalidGitHubTokenFormat": {
+    "message": "GitHub パーソナルアクセストークンの形式が正しくありません。(ghp_ で始まる必要があります)"
+  },
+  "githubTokenSaved": {
+    "message": "GitHub トークンを保存しました。"
+  },
+  "githubTokenSaveError": {
+    "message": "トークンの保存中にエラーが発生しました。"
+  },
+  "testingGitHubConnection": {
+    "message": "GitHub への接続をテスト中..."
+  },
+  "githubConnectionSuccess": {
+    "message": "GitHub に接続しました! ユーザー: $1 ($2)"
+  },
+  "githubTokenInvalid": {
+    "message": "GitHub トークンが無効です。トークンを確認してください。"
+  },
+  "githubConnectionFailed": {
+    "message": "GitHub への接続に失敗しました: $1 $2"
+  },
+  "githubConnectionTestError": {
+    "message": "GitHub 接続のテスト中にエラーが発生しました。"
+  },
+  "settingsSaved": {
+    "message": "設定を保存しました!"
+  },
+  "autoSaveEnabledMessage": {
+    "message": "$1 分間隔で自動保存を有効にしました。"
+  },
+  "autoSaveDisabledMessage": {
+    "message": "自動保存を無効にしました。「今すぐ保存」ボタンで手動保存してください。"
+  },
+  "settingsSaveError": {
+    "message": "設定の保存中にエラーが発生しました。"
+  },
+  "enterEncryptionKey": {
+    "message": "同期パスフレーズを入力してください。"
+  },
+  "encryptionKeyTooShort": {
+    "message": "同期パスフレーズは 12 文字以上にしてください。"
+  },
+  "encryptionKeySaved": {
+    "message": "同期パスフレーズを保存しました。"
+  },
+  "encryptionKeySaveError": {
+    "message": "同期パスフレーズを保存できませんでした。"
+  },
+  "encryptionKeyReset": {
+    "message": "同期パスフレーズを削除しました。"
+  },
+  "encryptionKeyResetError": {
+    "message": "同期パスフレーズを削除できませんでした。"
+  },
+  "confirmResetEncryptionKey": {
+    "message": "このブラウザから同期パスフレーズを削除しますか?"
+  },
+  "syncPassphraseRequired": {
+    "message": "GitHub 同期を有効にする前に、12 文字以上の同期パスフレーズを入力してください。"
+  },
+  "syncPassphraseMismatch": {
+    "message": "このパスフレーズでは既存の Gist を復号できません。別の端末で使ったパスフレーズを入力してください。"
+  },
+  "disconnectBeforeRemovingPassphrase": {
+    "message": "同期パスフレーズを削除する前に GitHub の接続を解除してください。"
+  },
+  "noName": {
+    "message": "名前なし"
+  },
+  "allDataDeleted": {
+    "message": "すべてのデータを削除しました"
+  },
+  "clearAllData": {
+    "message": "すべてのデータを削除"
+  },
+  "confirmClearAllData": {
+    "message": "すべてのデータを削除しますか? この操作は元に戻せません。"
+  },
+  "confirmDeleteSession": {
+    "message": "このセッションを削除しますか?"
+  },
+  "confirmImport": {
+    "message": "インポートすると、現在のセッションと設定が置き換えられます。続行しますか?"
+  },
+  "confirmResetSettings": {
+    "message": "すべての設定を初期値に戻しますか?"
+  },
+  "createNewToken": {
+    "message": "新しいトークンを作成して再設定してください"
+  },
+  "dataDeleteError": {
+    "message": "データの削除に失敗しました"
+  },
+  "dataExportError": {
+    "message": "データのエクスポートに失敗しました"
+  },
+  "dataExported": {
+    "message": "データをエクスポートしました"
+  },
+  "dataImported": {
+    "message": "データをインポートしました"
+  },
+  "dataManagement": {
+    "message": "データ管理"
+  },
+  "dataManagementDescription": {
+    "message": "セッションと設定をバックアップするか、ファイルから復元します。"
+  },
+  "deleteWithCount": {
+    "message": "削除 ($1)"
+  },
+  "deselectAll": {
+    "message": "すべて選択解除"
+  },
+  "deviceKey": {
+    "message": "デバイスキー"
+  },
+  "disconnect": {
+    "message": "接続解除"
+  },
+  "encryptionLabel": {
+    "message": "暗号化"
+  },
+  "exportData": {
+    "message": "データをエクスポート"
+  },
+  "gistAutoSaveActive": {
+    "message": "暗号化された GitHub Gist 同期が設定されています"
+  },
+  "githubDisconnectError": {
+    "message": "接続解除中にエラーが発生しました"
+  },
+  "githubGistConnected": {
+    "message": "GitHub Gist に接続済み"
+  },
+  "importData": {
+    "message": "データをインポート"
+  },
+  "importOverwriteWarning": {
+    "message": "インポートすると、現在のセッションと設定が置き換えられます。"
+  },
+  "invalidAutoSaveInterval": {
+    "message": "自動保存の間隔は 1〜60 分の範囲で設定してください。"
+  },
+  "invalidFileFormat": {
+    "message": "ファイル形式が正しくありません"
+  },
+  "maxSessions": {
+    "message": "保存するセッションの最大数:"
+  },
+  "noSessionsToDelete": {
+    "message": "削除するセッションがありません"
+  },
+  "noTabsInSession": {
+    "message": "タブ情報が保存されていません"
+  },
+  "noTitle": {
+    "message": "無題"
+  },
+  "noUrl": {
+    "message": "URL なし"
+  },
+  "pinnedTab": {
+    "message": "[固定]"
+  },
+  "resetSettings": {
+    "message": "設定をリセット"
+  },
+  "saving": {
+    "message": "保存中..."
+  },
+  "sessionRestoredWithSkipped": {
+    "message": "$1 個のタブを復元、$2 個をスキップ (再び開けません)"
+  },
+  "sessionSummary": {
+    "message": "$1 個のタブ ($2 ウィンドウ)"
+  },
+  "sessionsDeletedCount": {
+    "message": "$1 件のセッションを削除しました"
+  },
+  "sessionsLoadError": {
+    "message": "セッション一覧を読み込めませんでした"
+  },
+  "settingsReset": {
+    "message": "設定を初期値に戻しました"
+  },
+  "settingsResetError": {
+    "message": "設定のリセットに失敗しました"
+  },
+  "tabListRenderError": {
+    "message": "タブ一覧の表示中にエラーが発生しました。"
+  },
+  "viewDetail": {
+    "message": "詳細"
+  },
+  "warning": {
+    "message": "注意:"
+  }
+}

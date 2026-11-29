@@ -1,9 +1,9 @@
 {
   "appName": {
-    "message": "Safekeep: 암호화 탭 및 세션 관리자"
+    "message": "Safekeep: 탭 저장 및 세션 관리자 (암호화)"
   },
   "appDescription": {
-    "message": "탭을 저장하고 복원하며, 사용자의 비공개 GitHub Gist로 암호화하여 기기 간 동기화합니다."
+    "message": "열린 탭과 창을 세션으로 저장하고 복원합니다. 탭 백업과 비공개 GitHub Gist 암호화 동기화를 지원합니다."
   },
   "subtitle": {
     "message": "탭 복원기"

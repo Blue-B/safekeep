@@ -9,7 +9,7 @@ class I18n {
     async init() {
         // Load saved language preference
         const result = await chrome.storage.local.get(['language']);
-        this.currentLocale = result.language || 'en';
+        this.currentLocale = result.language || this.browserLocale();
         
         // Load messages for current locale
         await this.loadMessages();
@@ -19,6 +19,14 @@ class I18n {
         
         // 초기화 완료 이벤트 발생
         window.dispatchEvent(new CustomEvent('i18nReady', { detail: { locale: this.currentLocale } }));
+    }
+
+    // Map the browser UI language to a bundled locale; fall back to English.
+    browserLocale() {
+        const lang = (chrome.i18n.getUILanguage() || 'en').toLowerCase();
+        if (lang.startsWith('zh')) return 'zh_CN';
+        const base = lang.split('-')[0];
+        return ['ko', 'ja', 'es'].includes(base) ? base : 'en';
     }
 
     async loadMessages() {
@@ -108,7 +116,7 @@ class I18n {
         label.textContent = `${this.getMessage('language')}:`;
         const select = document.createElement('select');
         select.id = 'languageSelect';
-        for (const [value, text] of [['en', this.getMessage('english')], ['ko', this.getMessage('korean')]]) {
+        for (const [value, text] of [['en', 'English'], ['ko', '한국어'], ['ja', '日本語'], ['zh_CN', '简体中文'], ['es', 'Español']]) {
             const option = document.createElement('option');
             option.value = value;
             option.textContent = text;
