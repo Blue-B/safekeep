@@ -553,5 +553,21 @@
   },
   "warning": {
     "message": "注意:"
+  },
+  "copyAllUrls": {
+    "message": "すべてのURLをコピー"
+  },
+  "copySelectedUrls": {
+    "message": "選択したURLをコピー"
+  },
+  "urlsCopied": {
+    "message": "$1件のURLをコピーしました",
+    "description": "Uses positional substitutions"
+  },
+  "copyFailed": {
+    "message": "クリップボードにコピーできませんでした"
+  },
+  "incognitoTab": {
+    "message": "[シークレット]"
   }
 }

@@ -557,5 +557,21 @@
   },
   "warning": {
     "message": "Warning:"
+  },
+  "copyAllUrls": {
+    "message": "Copy All URLs"
+  },
+  "copySelectedUrls": {
+    "message": "Copy Selected URLs"
+  },
+  "urlsCopied": {
+    "message": "Copied $1 URLs",
+    "description": "Uses positional substitutions"
+  },
+  "copyFailed": {
+    "message": "Could not copy to clipboard"
+  },
+  "incognitoTab": {
+    "message": "[Incognito]"
   }
 }

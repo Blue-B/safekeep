@@ -638,6 +638,7 @@ function displayWindowTabs(session) {
                             <div class="tab-url">${escapeHtml(tab.url || i18n.getMessage('noUrl'))}</div>
                         </div>
                         ${tab.pinned ? `<span class="tab-pinned">${escapeHtml(i18n.getMessage('pinnedTab'))}</span>` : ''}
+                        ${tab.incognito ? `<span class="tab-pinned">${escapeHtml(i18n.getMessage('incognitoTab'))}</span>` : ''}
                     </div>
                 `;
             });
@@ -757,14 +758,28 @@ async function restoreSelectedTabs() {
         }
         
         // 선택된 탭들 복원. 실제로 열린 개수만 세서 보고한다.
+        // 시크릿 탭은 시크릿 창에, 일반 탭은 일반 창에 연다. 지금 창의 종류가 다르면 새 창을 만든다.
         let restored = 0;
-        for (const tab of selectedTabs) {
-            if (tab.url && /^https?:\/\//.test(tab.url)) {
-                await chrome.tabs.create({
-                    url: tab.url,
-                    pinned: tab.pinned
-                });
-                restored++;
+        const openable = selectedTabs.filter(tab => tab.url && /^https?:\/\//.test(tab.url));
+        const current = await chrome.windows.getCurrent();
+        for (const incognito of [false, true]) {
+            const group = openable.filter(tab => Boolean(tab.incognito) === incognito);
+            let windowId = current.incognito === incognito ? current.id : null;
+            try {
+                for (const tab of group) {
+                    if (windowId === null) {
+                        const newWindow = await chrome.windows.create({ url: tab.url, incognito });
+                        windowId = newWindow.id;
+                        if (tab.pinned && newWindow.tabs?.[0]) {
+                            await chrome.tabs.update(newWindow.tabs[0].id, { pinned: true });
+                        }
+                    } else {
+                        await chrome.tabs.create({ windowId, url: tab.url, pinned: tab.pinned });
+                    }
+                    restored++;
+                }
+            } catch (error) {
+                console.error('탭 복원 실패:', error);
             }
         }
 
@@ -781,6 +796,32 @@ async function restoreSelectedTabs() {
         showNotification(i18n.getMessage('sessionRestoreError'), 'error');
     } finally {
         showLoading(false);
+    }
+}
+
+// 세션 URL을 한 줄에 하나씩 클립보드에 복사한다. onlySelected면 체크된 탭만.
+// 탭 목록의 data-tab-index는 displayWindowTabs가 만든 탭 순서와 같다.
+async function copySessionUrls(onlySelected) {
+    if (!currentSession) return;
+    const allTabs = currentSession.windows?.length
+        ? currentSession.windows.flatMap(windowGroup => windowGroup.tabs || [])
+        : currentSession.tabs || [];
+    const items = Array.from(windowTabsList.querySelectorAll('.tab-item'))
+        .filter(item => !onlySelected || item.querySelector('.tab-checkbox').checked);
+    const urls = items
+        .map(item => allTabs[Number(item.getAttribute('data-tab-index'))]?.url)
+        .filter(Boolean);
+
+    if (urls.length === 0) {
+        showNotification(i18n.getMessage('noTabsSelected'), 'warning');
+        return;
+    }
+    try {
+        await navigator.clipboard.writeText(urls.join('\n'));
+        showNotification(i18n.getMessage('urlsCopied', [String(urls.length)]));
+    } catch (error) {
+        console.error('URL 복사 실패:', error);
+        showNotification(i18n.getMessage('copyFailed'), 'error');
     }
 }
 
@@ -832,6 +873,8 @@ document.getElementById('backToList').addEventListener('click', backToList);
 document.getElementById('restoreSelected').addEventListener('click', restoreSelectedTabs);
 document.getElementById('restoreSession').addEventListener('click', () => restoreSession(currentSession?.id));
 document.getElementById('deleteSession').addEventListener('click', () => deleteSession(currentSession?.id));
+document.getElementById('copyAllUrls').addEventListener('click', () => copySessionUrls(false));
+document.getElementById('copySelectedUrls').addEventListener('click', () => copySessionUrls(true));
 
 document.getElementById('saveNowBtn').addEventListener('click', async () => {
     try {

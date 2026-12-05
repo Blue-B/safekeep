@@ -19,6 +19,8 @@ Safekeep saves open browser windows and tabs so you can restore them later. It w
 - Restore a complete session or selected tabs
 - Preserve window layout, tab order, and pinned state
 - Search saved tabs by title or URL
+- Copy all or selected URLs, one per line
+- Incognito windows are saved separately and restored as incognito windows
 - Delete one or multiple sessions
 - Optional auto-save from 1 to 60 minutes
 - Local-only mode with no setup
@@ -91,6 +93,7 @@ The original browser can read older Safekeep Gist formats with its locally retai
 - Safekeep checks the 100 most recently updated Gists when discovering an existing sync Gist on a new device.
 - Two devices saving at exactly the same time can still overwrite the latest remote change.
 - Browser-internal URLs such as `chrome://` cannot be restored and are reported as skipped.
+- Incognito tabs are saved only when "Allow in Incognito" is turned on for Safekeep in `chrome://extensions`.
 - Tab groups, thumbnails, and global customizable shortcuts are not currently supported.
 
 ## Troubleshooting
@@ -122,6 +125,11 @@ Report bugs through [GitHub Issues](https://github.com/Blue-B/safekeep/issues).
 [MIT](LICENSE)
 
 ## Changelog
+
+### v2.5.0
+
+- Added Copy All URLs and Copy Selected URLs, one URL per line
+- Incognito tabs are marked and restored in incognito windows, separate from normal tabs
 
 ### Unreleased, v2.3.0
 

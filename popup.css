@@ -594,6 +594,13 @@ body {
     border-color: #9ca3af;
 }
 
+/* 복사 버튼 줄은 위 액션 줄에 붙여 놓는다 */
+.copy-actions {
+    padding-top: 0;
+    border-top: none;
+    margin-top: 0;
+}
+
 /* 스크롤바 */
 .window-tabs-list::-webkit-scrollbar {
     width: 6px;

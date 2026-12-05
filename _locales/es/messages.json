@@ -553,5 +553,21 @@
   },
   "warning": {
     "message": "Aviso:"
+  },
+  "copyAllUrls": {
+    "message": "Copiar todas las URL"
+  },
+  "copySelectedUrls": {
+    "message": "Copiar URL seleccionadas"
+  },
+  "urlsCopied": {
+    "message": "$1 URL copiadas",
+    "description": "Uses positional substitutions"
+  },
+  "copyFailed": {
+    "message": "No se pudo copiar al portapapeles"
+  },
+  "incognitoTab": {
+    "message": "[Incógnito]"
   }
 }

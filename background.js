@@ -63,7 +63,8 @@ async function collectTabs() {
       url: tab.url,
       windowId: tab.windowId,
       pinned: tab.pinned,
-      index: tab.index
+      index: tab.index,
+      ...(tab.incognito && { incognito: true })
     }));
 
     // 창별로 탭 그룹화 (간단하게)
@@ -71,6 +72,7 @@ async function collectTabs() {
     allWindows.forEach(window => {
       windowGroups[window.id] = {
         windowId: window.id,
+        ...(window.incognito && { incognito: true }),
         tabs: []
       };
     });
@@ -128,7 +130,8 @@ async function saveTabsToGitHubGist(tabData) {
       url: tab.url ? tab.url.substring(0, 150) : '',
       windowId: tab.windowId,
       pinned: tab.pinned || false,
-      index: tab.index
+      index: tab.index,
+      ...(tab.incognito && { incognito: true })
     });
 
     const newSession = {
@@ -137,6 +140,7 @@ async function saveTabsToGitHubGist(tabData) {
       tabs: tabData.tabs.map(trimTab),
       windows: tabData.windows.map(window => ({
         windowId: window.windowId,
+        ...(window.incognito && { incognito: true }),
         tabs: window.tabs.map(trimTab)
       })),
       windowCount: tabData.windowCount,
@@ -730,11 +734,20 @@ async function restoreSession(sessionId) {
 
         if (restorable.length === 0) continue;
 
-        // 첫 탭으로 창을 열고 나머지를 붙인다.
-        const newWindow = await chrome.windows.create({
-          url: restorable[0].url,
-          focused: false
-        });
+        // 첫 탭으로 창을 열고 나머지를 붙인다. 시크릿 창은 시크릿 창으로 따로 연다.
+        let newWindow;
+        try {
+          newWindow = await chrome.windows.create({
+            url: restorable[0].url,
+            focused: false,
+            incognito: Boolean(windowGroup.incognito || restorable[0].incognito)
+          });
+        } catch (error) {
+          // 시크릿 모드가 정책으로 막혀 있으면 일반 창에 섞지 않고 건너뛴다.
+          console.error('창 복원 실패:', error);
+          skipped += restorable.length;
+          continue;
+        }
         restored++;
 
         if (restorable[0].pinned && newWindow.tabs?.[0]) {

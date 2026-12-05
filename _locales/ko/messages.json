@@ -557,5 +557,21 @@
   },
   "warning": {
     "message": "주의:"
+  },
+  "copyAllUrls": {
+    "message": "URL 전체 복사"
+  },
+  "copySelectedUrls": {
+    "message": "선택 URL 복사"
+  },
+  "urlsCopied": {
+    "message": "URL $1개를 복사했습니다",
+    "description": "Uses positional substitutions"
+  },
+  "copyFailed": {
+    "message": "클립보드에 복사하지 못했습니다"
+  },
+  "incognitoTab": {
+    "message": "[시크릿]"
   }
 }

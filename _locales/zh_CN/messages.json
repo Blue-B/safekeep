@@ -553,5 +553,21 @@
   },
   "warning": {
     "message": "注意："
+  },
+  "copyAllUrls": {
+    "message": "复制全部网址"
+  },
+  "copySelectedUrls": {
+    "message": "复制所选网址"
+  },
+  "urlsCopied": {
+    "message": "已复制 $1 个网址",
+    "description": "Uses positional substitutions"
+  },
+  "copyFailed": {
+    "message": "无法复制到剪贴板"
+  },
+  "incognitoTab": {
+    "message": "[无痕]"
   }
 }
