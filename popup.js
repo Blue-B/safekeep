@@ -122,6 +122,8 @@ async function initializePopup() {
         
         // 자동 저장 상태 확인
         await checkAutoSaveStatus();
+
+        await showPromptBanners();
         
     } catch (error) {
         console.error('팝업 초기화 오류:', error);
@@ -134,6 +136,33 @@ async function initializePopup() {
             console.error('폴백 상태 업데이트 오류:', fallbackError);
         }
     }
+}
+
+// 팝업 위쪽 안내 배너. 한 번에 하나만, 닫거나 누르면 다시 띄우지 않는다.
+const REVIEW_MIN_SAVES = 10;
+const REVIEW_MIN_DAYS = 3;
+async function showPromptBanners() {
+    const state = await chrome.storage.local.get(['saveCount', 'firstUseAt', 'reviewPromptDone', 'groupPromptDone']);
+
+    // 탭 그룹을 쓰는 사람에게만 그룹 이름/색 저장 권한을 물는다.
+    if (!state.groupPromptDone) {
+        const tabs = await chrome.tabs.query({});
+        const granted = await chrome.permissions.contains({ permissions: ['tabGroups'] });
+        if (!granted && tabs.some(tab => tab.groupId >= 0)) {
+            document.getElementById('groupBanner').style.display = 'block';
+            return;
+        }
+    }
+
+    const days = (Date.now() - (state.firstUseAt || Date.now())) / 86400000;
+    if (!state.reviewPromptDone && (state.saveCount || 0) >= REVIEW_MIN_SAVES && days >= REVIEW_MIN_DAYS) {
+        document.getElementById('reviewBanner').style.display = 'block';
+    }
+}
+
+function closeBanner(id, doneKey) {
+    document.getElementById(id).style.display = 'none';
+    chrome.storage.local.set({ [doneKey]: true });
 }
 
 // 언어 선택기 초기화
@@ -573,7 +602,7 @@ async function showSessionDetail(sessionId) {
             const detailTimeEl = document.getElementById('detailTime');
             const detailTabCountEl = document.getElementById('detailTabCount');
             const detailWindowCountEl = document.getElementById('detailWindowCount');
-            if (detailTitleEl) detailTitleEl.textContent = `${session.tabCount || 0}${i18n.getMessage('totalTabs')} (${session.windowCount || 0}${i18n.getMessage('totalWindows')})`;
+            if (detailTitleEl) detailTitleEl.textContent = i18n.getMessage('sessionSummary', [String(session.tabCount ?? 0), String(session.windowCount ?? 0)]);
             if (detailTimeEl) detailTimeEl.textContent = formatDateTime(date);
             if (detailTabCountEl) detailTabCountEl.textContent = session.tabCount || 0;
             if (detailWindowCountEl) detailWindowCountEl.textContent = session.windowCount || 0;
@@ -639,6 +668,7 @@ function displayWindowTabs(session) {
                         </div>
                         ${tab.pinned ? `<span class="tab-pinned">${escapeHtml(i18n.getMessage('pinnedTab'))}</span>` : ''}
                         ${tab.incognito ? `<span class="tab-pinned">${escapeHtml(i18n.getMessage('incognitoTab'))}</span>` : ''}
+                        ${tab.groupId >= 0 ? `<span class="tab-pinned">[${escapeHtml((session.groups || []).find(g => g.id === tab.groupId)?.title || i18n.getMessage('tabGroup'))}]</span>` : ''}
                     </div>
                 `;
             });
@@ -760,6 +790,7 @@ async function restoreSelectedTabs() {
         // 선택된 탭들 복원. 실제로 열린 개수만 세서 보고한다.
         // 시크릿 탭은 시크릿 창에, 일반 탭은 일반 창에 연다. 지금 창의 종류가 다르면 새 창을 만든다.
         let restored = 0;
+        const opened = [];
         const openable = selectedTabs.filter(tab => tab.url && /^https?:\/\//.test(tab.url));
         const current = await chrome.windows.getCurrent();
         for (const incognito of [false, true]) {
@@ -770,11 +801,13 @@ async function restoreSelectedTabs() {
                     if (windowId === null) {
                         const newWindow = await chrome.windows.create({ url: tab.url, incognito });
                         windowId = newWindow.id;
+                        opened.push({ tabId: newWindow.tabs?.[0]?.id, groupId: tab.groupId });
                         if (tab.pinned && newWindow.tabs?.[0]) {
                             await chrome.tabs.update(newWindow.tabs[0].id, { pinned: true });
                         }
                     } else {
-                        await chrome.tabs.create({ windowId, url: tab.url, pinned: tab.pinned });
+                        const created = await chrome.tabs.create({ windowId, url: tab.url, pinned: tab.pinned });
+                        opened.push({ tabId: created.id, groupId: tab.groupId });
                     }
                     restored++;
                 }
@@ -782,6 +815,8 @@ async function restoreSelectedTabs() {
                 console.error('탭 복원 실패:', error);
             }
         }
+
+        await regroupTabs(opened, currentSession.groups);
 
         const skipped = selectedTabs.length - restored;
         const message = skipped > 0
@@ -894,6 +929,22 @@ document.getElementById('saveNowBtn').addEventListener('click', async () => {
         showLoading(false);
     }
 });
+
+document.getElementById('groupAllowBtn').addEventListener('click', () => {
+    // 권한 요청은 클릭 직후 바로 불러야 한다(사용자 동작 안에서만 허용).
+    chrome.permissions.request({ permissions: ['tabGroups'] });
+    closeBanner('groupBanner', 'groupPromptDone');
+});
+document.getElementById('groupLaterBtn').addEventListener('click', () => closeBanner('groupBanner', 'groupPromptDone'));
+document.getElementById('reviewRateBtn').addEventListener('click', () => {
+    chrome.tabs.create({ url: 'https://chromewebstore.google.com/detail/idilkfhikhppjciebljbfeejidkfalmd/reviews' });
+    closeBanner('reviewBanner', 'reviewPromptDone');
+});
+document.getElementById('reviewStarBtn').addEventListener('click', () => {
+    chrome.tabs.create({ url: 'https://github.com/Blue-B/safekeep' });
+    closeBanner('reviewBanner', 'reviewPromptDone');
+});
+document.getElementById('reviewCloseBtn').addEventListener('click', () => closeBanner('reviewBanner', 'reviewPromptDone'));
 
 document.getElementById('checkAutoSaveBtn').addEventListener('click', async () => {
     await checkAutoSaveStatus();

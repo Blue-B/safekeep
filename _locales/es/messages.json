@@ -569,5 +569,26 @@
   },
   "incognitoTab": {
     "message": "[Incógnito]"
+  },
+  "tabGroup": {
+    "message": "Grupo"
+  },
+  "groupPromptText": {
+    "message": "¿Guardar también los nombres y colores de los grupos de pestañas? Chrome pedirá permiso."
+  },
+  "groupPromptAllow": {
+    "message": "Permitir"
+  },
+  "promptNoThanks": {
+    "message": "No, gracias"
+  },
+  "reviewPromptText": {
+    "message": "¿Te gusta Safekeep? Una valoración rápida ayuda a que otros lo encuentren."
+  },
+  "reviewPromptRate": {
+    "message": "Valorar"
+  },
+  "reviewPromptStar": {
+    "message": "Estrella en GitHub"
   }
 }

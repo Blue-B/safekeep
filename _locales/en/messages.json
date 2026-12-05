@@ -573,5 +573,26 @@
   },
   "incognitoTab": {
     "message": "[Incognito]"
+  },
+  "tabGroup": {
+    "message": "Group"
+  },
+  "groupPromptText": {
+    "message": "Save tab group names and colors too? Chrome will ask for permission."
+  },
+  "groupPromptAllow": {
+    "message": "Allow"
+  },
+  "promptNoThanks": {
+    "message": "No thanks"
+  },
+  "reviewPromptText": {
+    "message": "Enjoying Safekeep? A quick rating helps others find it."
+  },
+  "reviewPromptRate": {
+    "message": "Rate it"
+  },
+  "reviewPromptStar": {
+    "message": "Star on GitHub"
   }
 }

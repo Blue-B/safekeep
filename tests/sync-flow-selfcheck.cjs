@@ -11,6 +11,7 @@ const { encryptData, encryptSyncEnvelope, generateLegacyEncryptionKey } = requir
   let remoteContent = await encryptSyncEnvelope(remoteSessions, passphrase);
   const store = { githubToken: 'ghp_test', encryptionKey: passphrase, maxSessions: 20 };
   let patchCount = 0;
+  let truncate = false;
 
   const storage = {
     async get(keys) {
@@ -33,8 +34,12 @@ const { encryptData, encryptSyncEnvelope, generateLegacyEncryptionKey } = requir
         return new Response(JSON.stringify([{ id: 'gist-1', updated_at: new Date().toISOString(), files: { 'tab-sessions.json': {} } }]), { status: 200 });
       }
       if (url.endsWith('/gists/gist-1') && (!options.method || options.method === 'GET')) {
-        return new Response(JSON.stringify({ files: { 'tab-sessions.json': { content: remoteContent } } }), { status: 200 });
+        const file = truncate
+          ? { content: remoteContent.slice(0, 10), truncated: true, raw_url: 'https://gist.githubusercontent.com/raw/full' }
+          : { content: remoteContent };
+        return new Response(JSON.stringify({ files: { 'tab-sessions.json': file } }), { status: 200 });
       }
+      if (url === 'https://gist.githubusercontent.com/raw/full') return new Response(remoteContent, { status: 200 });
       if (url.endsWith('/gists/gist-1') && options.method === 'PATCH') {
         patchCount++;
         return new Response(JSON.stringify({ id: 'gist-1' }), { status: 200 });
@@ -68,6 +73,12 @@ const { encryptData, encryptSyncEnvelope, generateLegacyEncryptionKey } = requir
 
   const loaded = await context.__test.loadSessionsFromGitHubGist();
   assert.deepEqual(JSON.parse(JSON.stringify(loaded.sessions)), remoteSessions);
+
+  // Gist API가 1MB 넘는 파일을 잘라 주면 raw_url에서 전체를 받아야 한다.
+  truncate = true;
+  const fromRaw = await context.__test.loadSessionsFromGitHubGist();
+  assert.deepEqual(JSON.parse(JSON.stringify(fromRaw.sessions)), remoteSessions);
+  truncate = false;
 
   store.vaultKey = 'legacy-device-key';
   store.encryptionKey = 'new migration passphrase';

@@ -29,6 +29,23 @@
             </div>
         </div>
 
+        <!-- 안내 배너 (popup.js showPromptBanners가 필요할 때만 띄움) -->
+        <div id="groupBanner" class="prompt-banner" style="display: none;">
+            <p data-i18n="groupPromptText">Save tab group names and colors too?</p>
+            <div class="prompt-actions">
+                <button id="groupAllowBtn" class="btn btn-small btn-primary" data-i18n="groupPromptAllow">Allow</button>
+                <button id="groupLaterBtn" class="btn btn-small btn-secondary" data-i18n="promptNoThanks">No thanks</button>
+            </div>
+        </div>
+        <div id="reviewBanner" class="prompt-banner" style="display: none;">
+            <p data-i18n="reviewPromptText">Enjoying Safekeep? A quick rating helps others find it.</p>
+            <div class="prompt-actions">
+                <button id="reviewRateBtn" class="btn btn-small btn-primary" data-i18n="reviewPromptRate">Rate it</button>
+                <button id="reviewStarBtn" class="btn btn-small btn-secondary" data-i18n="reviewPromptStar">Star on GitHub</button>
+                <button id="reviewCloseBtn" class="btn btn-small btn-secondary" data-i18n="promptNoThanks">No thanks</button>
+            </div>
+        </div>
+
         <!-- 메인 기능 -->
         <div id="mainFeatures" class="main-features">
             <!-- 현재 상태 -->
@@ -123,6 +140,7 @@
     </div>
 
     <script src="i18n.js"></script>
+    <script src="tabgroups.js"></script>
     <script src="popup.js"></script>
 </body>
 </html> 

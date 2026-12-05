@@ -1,5 +1,5 @@
 // GitHub Gist 기반 세션 저장 백그라운드 워커
-importScripts('crypto.js');
+importScripts('crypto.js', 'tabgroups.js');
 
 const AUTO_SAVE_ALARM = 'tabvault-auto-save';
 const LEGACY_DEFAULT_KEY = 'tab-saver-default-key';
@@ -64,8 +64,14 @@ async function collectTabs() {
       windowId: tab.windowId,
       pinned: tab.pinned,
       index: tab.index,
-      ...(tab.incognito && { incognito: true })
+      ...(tab.incognito && { incognito: true }),
+      ...(tab.groupId >= 0 && { groupId: tab.groupId })
     }));
+
+    // 그룹 이름과 색은 선택 권한(tabGroups)을 받은 경우에만 읽는다. 없으면 묶음만 저장된다.
+    const groups = await chrome.permissions.contains({ permissions: ['tabGroups'] })
+      ? (await chrome.tabGroups.query({})).map(g => ({ id: g.id, title: g.title, color: g.color, collapsed: g.collapsed }))
+      : [];
 
     // 창별로 탭 그룹화 (간단하게)
     const windowGroups = {};
@@ -88,6 +94,7 @@ async function collectTabs() {
       timestamp: new Date().toISOString(),
       tabs: tabData,
       windows: Object.values(windowGroups),
+      groups,
       windowCount: allWindows.length,
       tabCount: allTabs.length
     };
@@ -127,11 +134,13 @@ async function saveTabsToGitHubGist(tabData) {
     // 새 세션 생성
     const trimTab = tab => ({
       title: tab.title ? tab.title.substring(0, 80) : '',
-      url: tab.url ? tab.url.substring(0, 150) : '',
+      // URL은 자르지 않는다. 잘린 URL은 복원해도 다른 페이지가 열린다.
+      url: tab.url || '',
       windowId: tab.windowId,
       pinned: tab.pinned || false,
       index: tab.index,
-      ...(tab.incognito && { incognito: true })
+      ...(tab.incognito && { incognito: true }),
+      ...(tab.groupId >= 0 && { groupId: tab.groupId })
     });
 
     const newSession = {
@@ -143,6 +152,7 @@ async function saveTabsToGitHubGist(tabData) {
         ...(window.incognito && { incognito: true }),
         tabs: window.tabs.map(trimTab)
       })),
+      groups: tabData.groups || [],
       windowCount: tabData.windowCount,
       tabCount: tabData.tabCount,
       createdAt: new Date().toISOString(),
@@ -284,7 +294,17 @@ async function loadSessionsFromGist(gistId, token) {
     }
 
     const gist = await response.json();
-    const content = gist.files['tab-sessions.json']?.content;
+    const file = gist.files['tab-sessions.json'];
+    let content = file?.content;
+    // Gist API는 1MB가 넘는 파일을 잘라서 준다. 그때는 raw_url에서 전체를 받는다.
+    if (file?.truncated) {
+      const raw = await fetch(file.raw_url);
+      if (!raw.ok) {
+        console.error(`Gist 전체 내용 불러오기 실패: ${raw.status}`);
+        return null;
+      }
+      content = await raw.text();
+    }
 
     if (!content) {
       console.log('Gist 내용이 없음 (빈 상태)');
@@ -536,6 +556,7 @@ async function saveTabsToLocal(tabData) {
       timestamp: tabData.timestamp,
       tabs: tabData.tabs,
       windows: tabData.windows,
+      groups: tabData.groups || [],
       windowCount: tabData.windowCount,
       tabCount: tabData.tabCount,
       createdAt: new Date().toISOString(),
@@ -617,6 +638,7 @@ async function runAutoSave() {
     }
 
     const savedSession = await saveTabsToSync(tabData);
+    if (savedSession) await countSave();
     console.log(savedSession
       ? `자동 저장 완료: ${savedSession.tabCount}개 탭 저장됨`
       : '자동 저장 실패');
@@ -634,9 +656,16 @@ async function manualSave() {
   const tabData = await collectTabs();
   if (tabData) {
     const savedSession = await saveTabsToSync(tabData);
+    if (savedSession) await countSave();
     return savedSession;
   }
   return null;
+}
+
+// 리뷰 요청 안내를 띄울지 정하려고 저장 횟수와 처음 쓴 시각을 센다.
+async function countSave() {
+  const { saveCount = 0, firstUseAt } = await chrome.storage.local.get(['saveCount', 'firstUseAt']);
+  await chrome.storage.local.set({ saveCount: saveCount + 1, firstUseAt: firstUseAt || Date.now() });
 }
 
 // 저장된 세션 목록 가져오기 (GitHub Gist 방식)
@@ -749,6 +778,7 @@ async function restoreSession(sessionId) {
           continue;
         }
         restored++;
+        const opened = [{ tabId: newWindow.tabs?.[0]?.id, groupId: restorable[0].groupId }];
 
         if (restorable[0].pinned && newWindow.tabs?.[0]) {
           await chrome.tabs.update(newWindow.tabs[0].id, { pinned: true });
@@ -756,14 +786,16 @@ async function restoreSession(sessionId) {
 
         for (let i = 1; i < restorable.length; i++) {
           const tab = restorable[i];
-          await chrome.tabs.create({
+          const created = await chrome.tabs.create({
             windowId: newWindow.id,
             url: tab.url,
             pinned: tab.pinned,
             index: i
           });
+          opened.push({ tabId: created.id, groupId: tab.groupId });
           restored++;
         }
+        await regroupTabs(opened, session.groups);
       }
     } else {
       // 기존 방식 (하위 호환성)

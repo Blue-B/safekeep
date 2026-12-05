@@ -569,5 +569,26 @@
   },
   "incognitoTab": {
     "message": "[无痕]"
+  },
+  "tabGroup": {
+    "message": "分组"
+  },
+  "groupPromptText": {
+    "message": "同时保存标签页分组的名称和颜色吗？Chrome 会请求权限。"
+  },
+  "groupPromptAllow": {
+    "message": "允许"
+  },
+  "promptNoThanks": {
+    "message": "不用了"
+  },
+  "reviewPromptText": {
+    "message": "Safekeep 好用吗？留个评分能帮助更多人找到它。"
+  },
+  "reviewPromptRate": {
+    "message": "去评分"
+  },
+  "reviewPromptStar": {
+    "message": "在 GitHub 点星"
   }
 }

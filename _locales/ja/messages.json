@@ -569,5 +569,26 @@
   },
   "incognitoTab": {
     "message": "[シークレット]"
+  },
+  "tabGroup": {
+    "message": "グループ"
+  },
+  "groupPromptText": {
+    "message": "タブグループの名前と色も保存しますか？Chromeが権限を確認します。"
+  },
+  "groupPromptAllow": {
+    "message": "許可"
+  },
+  "promptNoThanks": {
+    "message": "今はしない"
+  },
+  "reviewPromptText": {
+    "message": "Safekeepはお役に立っていますか？評価をいただけると他の人が見つけやすくなります。"
+  },
+  "reviewPromptRate": {
+    "message": "評価する"
+  },
+  "reviewPromptStar": {
+    "message": "GitHubでスター"
   }
 }

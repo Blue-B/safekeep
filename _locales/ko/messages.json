@@ -573,5 +573,26 @@
   },
   "incognitoTab": {
     "message": "[시크릿]"
+  },
+  "tabGroup": {
+    "message": "그룹"
+  },
+  "groupPromptText": {
+    "message": "탭 그룹 이름과 색도 함께 저장할까요? 크롬이 권한을 물어봅니다."
+  },
+  "groupPromptAllow": {
+    "message": "허용"
+  },
+  "promptNoThanks": {
+    "message": "괜찮아요"
+  },
+  "reviewPromptText": {
+    "message": "Safekeep이 도움이 되셨나요? 짧은 평가가 다른 사람들이 찾는 데 큰 도움이 됩니다."
+  },
+  "reviewPromptRate": {
+    "message": "평가하기"
+  },
+  "reviewPromptStar": {
+    "message": "GitHub 스타"
   }
 }
